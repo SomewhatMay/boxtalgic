@@ -3,7 +3,7 @@ import { localeForRequest, type Locale } from "@/lib/i18n/config";
 import { translate, type TFn } from "@/lib/i18n/translate";
 import type { Box, Candle, Recipe, Spice, Stamp } from "@/lib/types";
 import { mockBox } from "@/lib/mockBox";
-import { commonsThumb, fonts, wrap } from "../helpers";
+import { commonsThumb, drawRecording, fonts, loadFaces, wrap } from "../helpers";
 
 export function randomSource(seed: number) {
   return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -20,16 +20,14 @@ function print(w: number, h: number, draw: (c: Ink) => void, lettering = true) {
   texture.anisotropy = 4;
   function paint() {
     c.save();
-    draw(c);
+    const text = drawRecording(c, () => draw(c));
     c.restore();
     texture.needsUpdate = true;
+    return text;
   }
-  paint();
+  const text = paint();
   if (lettering) {
-    const f = fonts();
-    Promise.all([document.fonts.load(`32px ${f.serif}`), document.fonts.load(`32px ${f.mono}`)])
-      .then(paint)
-      .catch(() => {});
+    loadFaces(text).then(paint).catch(() => {});
   }
   return texture;
 }

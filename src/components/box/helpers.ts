@@ -67,6 +67,37 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: numb
 }
 
 /** Canvas-backed texture, redrawn once webfonts have loaded. `key` triggers a redraw. */
+/**
+ * Runs a canvas draw while recording every string it prints. The CJK and Arabic fallback fonts are split
+ * into unicode-range files, and document.fonts.load only fetches the files for the text it is given,
+ * so loading faces without the actual strings left Chinese prints as empty boxes.
+ */
+export function drawRecording(ctx: CanvasRenderingContext2D, draw: () => void): string {
+  const seen: string[] = [];
+  const own = ctx as unknown as Record<"fillText" | "strokeText", (text: string, ...rest: number[]) => void>;
+  const fill = ctx.fillText, stroke = ctx.strokeText;
+  own.fillText = (text, ...rest) => { seen.push(String(text)); fill.call(ctx, text, ...(rest as [number, number])); };
+  own.strokeText = (text, ...rest) => { seen.push(String(text)); stroke.call(ctx, text, ...(rest as [number, number])); };
+  try {
+    draw();
+  } finally {
+    delete (own as Partial<typeof own>).fillText; // instance props shadowed the prototype methods
+    delete (own as Partial<typeof own>).strokeText;
+  }
+  return seen.join(" ");
+}
+
+/** Loads every face the prints use, for exactly these glyphs (so unicode-range subsets come in). */
+export function loadFaces(text: string) {
+  const f = fonts();
+  const sample = text.trim() || "Aa";
+  return Promise.all(
+    [`italic 48px ${f.serif}`, `48px ${f.serif}`, `48px ${f.mono}`, `48px ${f.sans}`].map((face) =>
+      document.fonts.load(face, sample).catch(() => []),
+    ),
+  );
+}
+
 export function useCanvasTexture(
   w: number,
   h: number,
@@ -90,19 +121,12 @@ export function useCanvasTexture(
       const ctx = (tex.image as HTMLCanvasElement).getContext("2d");
       if (!ctx) return;
       ctx.clearRect(0, 0, w, h);
-      draw(ctx, fonts(), w, h);
+      const text = drawRecording(ctx, () => draw(ctx, fonts(), w, h));
       tex.needsUpdate = true;
+      return text;
     };
-    paint();
-    const f = fonts();
-    Promise.all([
-      document.fonts.load(`italic 48px ${f.serif}`),
-      document.fonts.load(`48px ${f.serif}`),
-      document.fonts.load(`48px ${f.mono}`),
-      document.fonts.load(`48px ${f.sans}`),
-    ])
-      .then(paint)
-      .catch(() => {});
+    const text = paint();
+    loadFaces(text ?? "").then(paint).catch(() => {});
     return () => {
       alive = false;
     };
