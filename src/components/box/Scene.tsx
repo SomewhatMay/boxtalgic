@@ -1,0 +1,190 @@
+"use client";
+import { Environment, Lightformer } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useMemo, useRef, type RefObject } from "react";
+import * as THREE from "three";
+import type { Box } from "@/lib/types";
+import { Artefact } from "./Artefact";
+import { CandleJar, RecipeCard, SpiceJars, StampCard } from "./Artefacts";
+import { BoxModel } from "./BoxModel";
+import { RevealClock, useRevealTime } from "./stage/RevealClock";
+import { Tabletop } from "./stage/Tabletop";
+import { revealDoneAt, FIRST_ITEM_AT, ITEM_STAGGER, type ArtefactKind, type Item } from "./helpers";
+
+const LINEN = new THREE.Color("#f6f5f2");
+const INK = new THREE.Color("#111111");
+
+const FOCUS_SCALE: Record<ArtefactKind, number> = { recipe: 1.28, spices: 1.75, stamp: 1.42, candle: 1.45 };
+const LABEL_Y: Record<ArtefactKind, number> = { recipe: -0.95, spices: -0.5, stamp: -0.78, candle: -0.55 };
+const TILTS: [number, number, number][] = [
+  [-0.05, 0.22, 0.06],
+  [0.12, -0.1, 0],
+  [-0.02, -0.12, -0.07],
+  [0.02, 0.15, 0.05],
+  [0.1, -0.2, 0],
+  [-0.04, 0.1, -0.05],
+];
+
+// Count slow frames over a short window so a single upload cannot lower quality.
+function AdaptiveResolution() {
+  const samples = useRef({ frames: 0, slow: 0 });
+  useFrame(({ viewport, setDpr }, dt) => {
+    if (viewport.dpr <= 0.75 || dt <= 0) return;
+    const window = samples.current;
+    window.frames++;
+    if (dt > 1 / 32) window.slow++;
+    if (window.frames < 8) return;
+    if (window.slow >= 3) setDpr(viewport.dpr > 1 ? 1 : 0.75);
+    window.frames = window.slow = 0;
+  });
+  return null;
+}
+
+function isPortrait(size: { width: number; height: number }) {
+  return size.width / size.height < 0.9;
+}
+
+function CameraRig({ focused }: { focused: boolean }) {
+  const size = useThree((s) => s.size);
+  const time = useRevealTime();
+  const look = useMemo(() => new THREE.Vector3(), []);
+  useFrame((state, dt) => {
+    const cam = state.camera;
+    const portrait = isPortrait(size);
+    const dolly = Math.exp(-time.current * 0.8);
+    const baseZ = portrait ? 15 - dolly : 9.2 - dolly * 0.9;
+    const baseY = portrait ? 3.4 : 2.9;
+    const px = focused ? 0 : 0.65 + dolly * 0.55 + state.pointer.x * 0.35;
+    const py = focused ? 0 : state.pointer.y * 0.18;
+    cam.position.x = THREE.MathUtils.damp(cam.position.x, px, 2, dt);
+    cam.position.y = THREE.MathUtils.damp(cam.position.y, baseY + py, 2, dt);
+    cam.position.z = THREE.MathUtils.damp(cam.position.z, baseZ, 0.9, dt); // slow dolly-out on load
+    look.set(0, portrait ? 1.8 : 1.75, 0);
+    cam.lookAt(look);
+  });
+  return null;
+}
+
+function Atmosphere({ focused }: { focused: boolean }) {
+  const bg = useRef<THREE.Color>(null);
+  const ambient = useRef<THREE.AmbientLight>(null);
+  const key = useRef<THREE.DirectionalLight>(null);
+  const scene = useThree((s) => s.scene);
+  useFrame((_, dt) => {
+    const k = 1 - Math.exp(-3.2 * dt);
+    if (bg.current) bg.current.lerp(focused ? INK : LINEN, k);
+    if (bg.current && scene.fog instanceof THREE.Fog) scene.fog.color.copy(bg.current);
+    if (ambient.current) ambient.current.intensity = THREE.MathUtils.lerp(ambient.current.intensity, focused ? 0.3 : 0.7, k);
+    if (key.current) key.current.intensity = THREE.MathUtils.lerp(key.current.intensity, focused ? 2.2 : 1.6, k);
+    scene.environmentIntensity = THREE.MathUtils.lerp(scene.environmentIntensity, focused ? 0.55 : 1, k);
+  });
+  return (
+    <>
+      <color ref={bg} attach="background" args={["#f6f5f2"]} />
+      <fog attach="fog" args={["#f6f5f2", 10, 22]} />
+      <ambientLight ref={ambient} intensity={0.7} />
+      <directionalLight ref={key} color="#fff0d9" position={[-3.5, 6, 5]} intensity={1.6} />
+      <directionalLight color="#fff3dc" position={[4, 3, -4]} intensity={1.6} />
+      <Environment resolution={64} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[-6, 2, 3]} rotation-y={Math.PI / 2} scale={[6, 4, 1]} />
+        <Lightformer form="rect" intensity={0.8} position={[6, 2, -2]} rotation-y={-Math.PI / 2} scale={[6, 4, 1]} />
+        <Lightformer form="ring" intensity={1.5} position={[2, 3, 8]} scale={3} />
+      </Environment>
+    </>
+  );
+}
+
+function useSlots(n: number) {
+  const size = useThree((s) => s.size);
+  return useMemo(() => {
+    const aspect = size.width / size.height;
+    const portrait = isPortrait(size);
+    const slots: THREE.Vector3[] = [];
+    if (!portrait) {
+      // visible width at the box (distance ~9.2, fov 32)
+      const vw = 2 * 9.2 * Math.tan((16 * Math.PI) / 180) * aspect;
+      const span = Math.min(7.4, vw * 0.8);
+      for (let i = 0; i < n; i++) {
+        const xn = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+        // gentle arch: centre items ride higher so they clear the open lid
+        slots.push(new THREE.Vector3((xn * span) / 2, 2.95 + 0.5 * (1 - xn * xn) + (i % 2 ? 0.12 : -0.04), 0.35 - 0.8 * xn * xn));
+      }
+      return { slots, itemScale: span < 6 ? 0.85 : 1 };
+    }
+    const vw = 2 * 15 * Math.tan((16 * Math.PI) / 180) * aspect;
+    const top = Math.ceil(n / 2);
+    for (let i = 0; i < n; i++) {
+      const row = i < top ? 0 : 1;
+      const count = row === 0 ? top : n - top;
+      const j = row === 0 ? i : i - top;
+      const span = Math.min(4.2, vw * 0.6);
+      const xn = count === 1 ? 0 : (j / (count - 1)) * 2 - 1;
+      slots.push(new THREE.Vector3((xn * span) / 2, row === 0 ? 4.35 : 2.95, 0.1));
+    }
+    return { slots, itemScale: 0.72 };
+  }, [n, size]);
+}
+
+function Artefacts({ box, items, focusedId, onSelect, labels }: SceneProps) {
+  const { slots, itemScale } = useSlots(items.length);
+  return (
+    <>
+      {items.map((it, i) => (
+        <Artefact
+          key={it.id}
+          id={it.id}
+          label={it.label}
+          slot={slots[i]}
+          delay={FIRST_ITEM_AT + i * ITEM_STAGGER}
+          scale={itemScale}
+          focusScale={FOCUS_SCALE[it.kind]}
+          labelY={LABEL_Y[it.kind]}
+          tilt={TILTS[i % TILTS.length]}
+          phase={i * 1.37}
+          focusedId={focusedId}
+          onSelect={onSelect}
+          labels={labels}
+        >
+          {it.kind === "recipe" && <RecipeCard recipe={box.recipe} />}
+          {it.kind === "spices" && <SpiceJars spices={box.spices} />}
+          {it.kind === "stamp" && <StampCard stamp={box.stamps[it.stampIndex ?? 0]} />}
+          {it.kind === "candle" && <CandleJar candle={box.candle} />}
+        </Artefact>
+      ))}
+    </>
+  );
+}
+
+type SceneProps = {
+  labels: RefObject<HTMLDivElement | null>;
+  box: Box;
+  items: Item[];
+  focusedId: string | null;
+  onSelect: (id: string) => void;
+};
+
+export default function Scene(props: SceneProps & { onClear: () => void; onDone: () => void }) {
+  const focused = props.focusedId !== null;
+  return (
+    <Canvas
+      dpr={[1, 1.5]}
+      camera={{ fov: 32, position: [1.2, 3.1, 8.3], near: 0.1, far: 60 }}
+      gl={{ antialias: true, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => {
+        gl.transmissionResolutionScale = 0.5;
+        gl.toneMapping = THREE.NeutralToneMapping; // keeps paper whites white (ACES greys them)
+      }}
+      onPointerMissed={props.onClear}
+    >
+      <RevealClock box={props.box} duration={revealDoneAt(props.items.length)} onDone={props.onDone}>
+        <AdaptiveResolution />
+        <Atmosphere focused={focused} />
+        <CameraRig focused={focused} />
+        <BoxModel place={props.box.place} focused={focused} />
+        <Artefacts box={props.box} items={props.items} focusedId={props.focusedId} onSelect={props.onSelect} labels={props.labels} />
+        <Tabletop focused={focused} />
+      </RevealClock>
+    </Canvas>
+  );
+}

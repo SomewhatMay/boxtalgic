@@ -1,7 +1,11 @@
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import type { Metadata } from "next";
+import { MemoriesWall } from "@/components/memories/MemoriesWall";
 
-export const metadata = { title: "Memories" };
+export const metadata: Metadata = {
+  title: "Memories · boxtalgic",
+  description: "Tables set far from home: what people cooked, lit and stamped after their box arrived.",
+};
 
 export default function MemoriesPage() {
-  return <PlaceholderPage title="Memories" />;
+  return <MemoriesWall />;
 }
