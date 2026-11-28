@@ -10,9 +10,10 @@
   --color-rule: #dadad6;
   --color-linen: #f6f5f2;
 
-  --font-serif: var(--font-instrument-serif), Georgia, serif; /* headlines, wordmark */
-  --font-mono: var(--font-courier-prime), "Courier New", monospace; /* labels, nav, buttons */
-  --font-sans: var(--font-montserrat), system-ui, sans-serif; /* body */
+  /* Non-Latin fallbacks (Urdu Naskh, Chinese Noto) come after the Latin face: a font is only used for glyphs it has. */
+  --font-serif: var(--font-instrument-serif), var(--font-noto-naskh-arabic), var(--font-noto-serif-sc), Georgia, serif; /* headlines, wordmark */
+  --font-mono: var(--font-courier-prime), "Courier New", var(--font-noto-naskh-arabic), var(--font-noto-sans-sc), monospace; /* labels, nav, buttons */
+  --font-sans: var(--font-montserrat), var(--font-noto-naskh-arabic), var(--font-noto-sans-sc), system-ui, sans-serif; /* body */
 }
 
 body {
