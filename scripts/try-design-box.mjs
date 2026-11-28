@@ -41,7 +41,7 @@ for (const name of names) {
   console.log(`\n===== ${name}: HTTP ${res.status} in ${secs}s =====`);
   console.log(JSON.stringify(body, null, 2));
   if (res.ok) {
-    const real = (body.stamps ?? []).filter((x) => x.imageUrl?.startsWith("https://upload.wikimedia.org/"));
+    const real = (body.stamps ?? []).filter((x) => /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(x.imageUrl ?? ""));
     console.log(`SUMMARY ${name}: ${secs}s, ${real.length} Commons stamp(s), ${body.spices?.length} spices, ${body.sources?.length ?? 0} sources`);
   }
 }

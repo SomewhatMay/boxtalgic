@@ -29,12 +29,14 @@ async function commons(query: string): Promise<Omit<StampCandidate, "id">[]> {
   );
   return (data.query?.pages ?? [])
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
-    .filter((p) => !BAD.test(p.title))
+    // intitle:stamp also matches "stamped" (bookbindings, pottery); require the word itself.
+    .filter((p) => !BAD.test(p.title) && /(^|[^a-z])stamps?([^a-z]|$)/i.test(p.title.replace(/_/g, " ")))
+    .filter((p) => !/rubber|seal|stamped|hand ?stamp/i.test(p.title))
     .map((p) => {
       const ii = p.imageinfo?.[0];
       return {
         title: p.title.replace(/^File:/, "").replace(/\.(jpe?g|png|gif|webp)$/i, "").replace(/_/g, " "),
-        imageUrl: ii?.thumburl ?? ii?.url ?? "",
+        imageUrl: (ii?.thumburl ?? ii?.url ?? "").replace(/\?utm_.*$/, ""),
         sourceUrl: ii?.descriptionurl ?? `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title)}`,
       };
     })
@@ -45,6 +47,10 @@ async function commons(query: string): Promise<Omit<StampCandidate, "id">[]> {
 /** Commons postage-stamp scans for a country (and optional subject). Falls back to country-only. */
 export async function searchStamps(country: string, subject?: string) {
   let results = subject ? await commons(`${country} ${subject}`) : [];
+  // Titles match literally: "Badshahi Mosque" -> 0 hits, but "mosque" may hit. Try the last word once.
+  const lastWord = subject?.trim().split(/\s+/).at(-1);
+  if (!results.length && subject && lastWord && lastWord !== subject.trim() && lastWord.length > 3)
+    results = await commons(`${country} ${lastWord}`);
   let usedFallback = false;
   if (!results.length) {
     results = await commons(country);

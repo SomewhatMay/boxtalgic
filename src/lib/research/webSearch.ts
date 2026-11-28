@@ -33,7 +33,17 @@ async function wikipedia(query: string): Promise<SearchResult[]> {
     exlimit: "5",
     origin: "*",
   });
-  const data = await fetchJson<{ query?: { pages?: WikiPage[] } }>(`https://en.wikipedia.org/w/api.php?${params}`);
+  const url = `https://en.wikipedia.org/w/api.php?${params}`;
+  type Res = { query?: { pages?: WikiPage[] } };
+  let data: Res;
+  try {
+    data = await fetchJson<Res>(url);
+  } catch (e) {
+    // Wikipedia sometimes 429s bursts of parallel queries; one spaced retry usually works.
+    if (!/HTTP (429|5\d\d)/.test((e as Error).message)) throw e;
+    await new Promise((r) => setTimeout(r, 1000 + Math.random() * 500));
+    data = await fetchJson<Res>(url);
+  }
   return (data.query?.pages ?? [])
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
     .map((p) => ({

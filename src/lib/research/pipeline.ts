@@ -35,10 +35,13 @@ const TOOLS = [
       {
         name: "search_stamps",
         description:
-          "Search Wikimedia Commons for real postage-stamp scans from a country, optionally about a subject (landmark, person, food, festival). Returns candidates with an id. Only these ids can be used as stamps.",
+          "Search Wikimedia Commons for real postage-stamp scans from a country, optionally about a subject. Matching is literal on file titles, so use ONE broad word (city name, 'mosque', 'lake', 'tower', 'mountains', 'train') rather than a full landmark name. Returns candidates with an id. Only these ids can be used as stamps.",
         parameters: {
           type: "object",
-          properties: { country: { ...str, description: "Country name in English, e.g. Pakistan" }, subject: str },
+          properties: {
+            country: { ...str, description: "Country name in English, e.g. Pakistan" },
+            subject: { ...str, description: "One broad word, e.g. Lahore or mosque" },
+          },
           required: ["country"],
         },
       },
@@ -119,8 +122,8 @@ Research with the tools (be quick; call several tools in parallel in one turn wh
 1. The named restaurants: what they are known for (signature dishes, menus). Use find_places and/or web_search.
 2. The memory scene: the smells, sounds and sights of that place.
 3. Pick ONE iconic dish that can be cooked at home and fits their foods/restaurants; find its typical spices.
-4. Landmarks or symbols from their memory -> search_stamps(country, subject). Try 1-3 subjects; if nothing fits, search country only.
-Then call submit_box. Rules: ingredientsToBuy = fresh items only; spices = 3-5 non-perishable only; stamps MUST use candidateId values returned by search_stamps (1-3); candle notes (top/heart/base) evoke the memory; summary 1-2 sentences; place = "City, Country"; sourceUrls = urls of web_search results you used. Write warmly and specifically, in English.`;
+4. Stamps: search_stamps(country, subject) with the city name as one subject and 1-2 broad words from their memory (e.g. 'mosque', 'lake'). Prefer candidates that clearly relate to the place or memory.
+Then call submit_box. Rules: ingredientsToBuy = fresh/perishable items only (meat, fish, vegetables, herbs, dairy, eggs, bread; assume they already have flour, sugar, oil, salt); spices = 3-5 non-perishable only; stamps MUST use candidateId values returned by search_stamps (1-3); candle notes (top/heart/base) evoke the memory; summary 1-2 sentences; place = "City, Country"; sourceUrls = urls of web_search results you used. Write warmly and specifically, in English.`;
 }
 
 type Ctx = {
@@ -190,7 +193,7 @@ async function toBox(raw: Record<string, unknown>, ctx: Ctx, answers: SurveyAnsw
   const stamps: Stamp[] = [];
   const seen = new Set<string>();
   for (const st of arr(raw.stamps) as Record<string, unknown>[]) {
-    const c = ctx.stamps.get(s(st?.candidateId)) ?? ctx.stampByUrl.get(s(st?.imageUrl));
+    const c = ctx.stamps.get(s(st?.candidateId)) ?? ctx.stamps.get(s(st?.id)) ?? ctx.stampByUrl.get(s(st?.imageUrl));
     if (!c || seen.has(c.id)) {
       if (st) console.warn("[research] dropped stamp not from search_stamps:", JSON.stringify(st).slice(0, 160));
       continue;
@@ -308,10 +311,10 @@ export async function designBox(answers: SurveyAnswers): Promise<Box> {
 
   const ctx: Ctx = { stamps: new Map(), stampByUrl: new Map(), sources: new Map(), searchOrder: [] };
   const contents: Content[] = [{ role: "user", parts: [{ text: prompt(answers) }] }];
-  let submitted: Record<string, unknown> | undefined;
+  const out: { box?: Box } = {}; // holder so TS does not narrow across closures
   let resubmitAsked = false;
 
-  for (let round = 1; round <= MAX_ROUNDS + 2 && !submitted; round++) {
+  for (let round = 1; round <= MAX_ROUNDS + 2 && !out.box; round++) {
     const force = round > MAX_ROUNDS || elapsed() > RESEARCH_BUDGET_MS;
     if (force && !contents.at(-1)?.parts?.some((p) => p.text?.startsWith("Time is up"))) {
       contents.push({ role: "user", parts: [{ text: "Time is up. Call submit_box now with the best box you can make from what you found." }] });
@@ -340,7 +343,7 @@ export async function designBox(answers: SurveyAnswers): Promise<Box> {
             console.warn("[research] submit_box incomplete, asking again:", p.join("; "));
             return { name: c.name, id: c.id, response: { error: `Box incomplete: ${p.join("; ")}. Call submit_box again with everything filled in.` } };
           }
-          submitted = c.args ?? {};
+          out.box = box;
           return { name: c.name, id: c.id, response: { ok: true } };
         }
         const t = Date.now();
@@ -354,12 +357,12 @@ export async function designBox(answers: SurveyAnswers): Promise<Box> {
         }
       }),
     );
-    if (submitted) break;
+    if (out.box) break;
     contents.push({ role: "user", parts: responses.map((r) => ({ functionResponse: r })) });
   }
 
-  if (!submitted) throw new Error("model never called submit_box");
-  const box = await toBox(submitted, ctx, answers);
+  const box = out.box;
+  if (!box) throw new Error("model never called submit_box");
   console.log(`[research] done in ${elapsed()}ms: ${box.place}, ${box.stamps.length} stamps, ${box.sources?.length ?? 0} sources`);
   return box;
 }
