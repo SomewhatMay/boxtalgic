@@ -6,7 +6,7 @@ import { mockBox } from "@/lib/mockBox";
 import { loadBox } from "@/lib/session";
 import { FocusPanel } from "./FocusPanel";
 import { fontVars } from "./fontVars";
-import { buildItems, revealDoneAt } from "./helpers";
+import { buildItems } from "./helpers";
 import Scene from "./Scene";
 
 // Rendered client-only (see BoxClient), so sessionStorage is safe to read during init.
@@ -24,9 +24,8 @@ export default function BoxReveal() {
 
   useEffect(() => {
     setRevealed(false);
-    const t = setTimeout(() => setRevealed(true), revealDoneAt(items.length) * 1000);
-    return () => clearTimeout(t);
-  }, [run, items.length]);
+  }, [run]);
+  const onDone = useCallback(() => setRevealed(true), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,7 +41,7 @@ export default function BoxReveal() {
   return (
     <main className="fixed inset-0 overflow-hidden bg-linen" style={fontVars}>
       <div className="absolute inset-0">
-        <Scene key={run} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
+        <Scene key={run} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
       </div>
 
       <div ref={labels} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />

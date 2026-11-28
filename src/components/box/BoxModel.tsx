@@ -4,6 +4,8 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { LID_OPEN_AT, LID_OPEN_DUR, LID_WIGGLE_AT, clamp01, easeOutBack, useCanvasTexture, wrap } from "./helpers";
 
+import { useRevealTime } from "./stage/RevealClock";
+
 export const BOX_W = 2.6;
 export const BOX_H = 1.05;
 export const BOX_D = 1.8;
@@ -19,7 +21,7 @@ function useCardboard() {
     const c = document.createElement("canvas");
     c.width = c.height = 256;
     const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#ebe4d7";
+    ctx.fillStyle = "#d6c3a6";
     ctx.fillRect(0, 0, 256, 256);
     // fibre speckle
     for (let i = 0; i < 2600; i++) {
@@ -40,6 +42,7 @@ function useCardboard() {
 }
 
 export function BoxModel({ place, focused }: { place: string; focused: boolean }) {
+  const time = useRevealTime();
   const root = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
   const { outer, inner } = useCardboard();
@@ -97,8 +100,8 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
     placeUpper,
   );
 
-  useFrame((state, dt) => {
-    const t = state.clock.elapsedTime;
+  useFrame((_, dt) => {
+    const t = time.current;
     if (lid.current) {
       let a = 0;
       if (t >= LID_OPEN_AT) a = OPEN_ANGLE * easeOutBack(clamp01((t - LID_OPEN_AT) / LID_OPEN_DUR), 1.1);
@@ -144,6 +147,15 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
       </mesh>
       <mesh position={[-BOX_W / 2 + T / 2, BOX_H / 2, 0]} material={outer}>
         <boxGeometry args={[T, BOX_H, BOX_D - 2 * T]} />
+      </mesh>
+      {/* The folded edges of the tissue peek through as the lid lifts. */}
+      <mesh position={[-0.12, 0.78, -0.02]} rotation={[-1.34, 0.06, -0.06]}>
+        <planeGeometry args={[2.2, 1.15]} />
+        <meshStandardMaterial color="#fff4df" roughness={1} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0.08, 0.77, 0.17]} rotation={[-1.88, 0.09, 0.08]}>
+        <planeGeometry args={[2.16, 0.99]} />
+        <meshStandardMaterial color="#eee0cb" roughness={1} side={THREE.DoubleSide} />
       </mesh>
       {/* front print, sits below the lid skirt */}
       <mesh position={[0, (BOX_H - SKIRT) / 2, BOX_D / 2 + 0.002]}>
