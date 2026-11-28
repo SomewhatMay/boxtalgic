@@ -133,4 +133,19 @@ export const zh: Record<DictKey, string> = {
   "home.start": "开始你的盒子",
 
   "language.label": "语言",
+
+  // survey-finish (feat/finish-survey): hometown hints, map captions, dictation
+  "survey.hometown.locate": "按 Enter ↵ 在地图上查找",
+  "survey.hometown.orClickMap": "或点击地图",
+  "survey.hometown.continue": "按 Enter ↵ 继续",
+  "map.sea": "那里只有大海——试试陆地吧",
+  "map.clickToPin": "点击地图放置图钉",
+  "map.dragZoom": "拖动 · 滚动缩放",
+  "dictation.start": "语音输入你的回答",
+  "dictation.stop": "停止语音输入",
+  "dictation.listening": "正在聆听…",
+  "dictation.denied": "麦克风被阻止——你仍可以打字。",
+  "dictation.noSpeech": "没有听清——请再试一次，或直接打字。",
+  "dictation.error": "语音输入已停止——你仍可以打字。",
+  // end survey-finish
 };

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { mockBox } from "@/lib/mockBox";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
 import { designBox } from "@/lib/research/pipeline";
 import type { Box, SurveyAnswers } from "@/lib/types";
 
@@ -7,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // Vercel: the pipeline has a 44s internal deadline
 
-// POST SurveyAnswers -> Box. Gemini researches with function calling (src/lib/research).
+// POST SurveyAnswers & { locale? } -> Box; locale sets the language of the box's text. Gemini researches with function calling (src/lib/research).
 // ?mock=1 or no GEMINI_API_KEY -> mockBox.
 export async function POST(req: Request) {
   const url = new URL(req.url);
@@ -17,8 +18,10 @@ export async function POST(req: Request) {
   }
 
   let answers: SurveyAnswers;
+  let locale: Locale = DEFAULT_LOCALE;
   try {
-    const body = (await req.json()) as Partial<SurveyAnswers>;
+    const body = (await req.json()) as Partial<SurveyAnswers> & { locale?: unknown };
+    if (isLocale(body.locale)) locale = body.locale;
     answers = {
       hometown: String(body.hometown ?? "").slice(0, 200),
       feeling: String(body.feeling ?? "").slice(0, 1000),
@@ -33,8 +36,8 @@ export async function POST(req: Request) {
 
   const t = Date.now();
   try {
-    const box = await designBox(answers);
-    console.log(`[design-box] ok ${Date.now() - t}ms for "${answers.hometown}"`);
+    const box = await designBox(answers, locale);
+    console.log(`[design-box] ok ${Date.now() - t}ms for "${answers.hometown}" (${locale})`);
     return NextResponse.json<Box>(box);
   } catch (e) {
     console.error(`[design-box] failed after ${Date.now() - t}ms:`, e);

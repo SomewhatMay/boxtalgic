@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 import type { SurveyAnswers } from "@/lib/types";
 import { DesigningLoader } from "./DesigningLoader";
 import { QuestionStep } from "./QuestionStep";
@@ -13,6 +14,7 @@ import { useHometownGeo } from "./useHometownGeo";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Survey() {
+  const t = useT();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -48,7 +50,7 @@ export function Survey() {
             {QUESTIONS.map((_, i) => (
               <span key={i} className="relative h-px w-8 bg-rule">
                 <motion.span
-                  className="absolute inset-0 origin-left bg-ink"
+                  className="absolute inset-0 origin-left bg-ink rtl:origin-right"
                   initial={false}
                   animate={{ scaleX: done || i < step ? 1 : i === step ? 0.5 : 0 }}
                   transition={{ duration: 0.5, ease: EASE }}
@@ -57,7 +59,7 @@ export function Survey() {
             ))}
           </div>
           <span className="label tabular-nums">
-            {done ? "Sent" : `${pad(step + 1)} / ${pad(total)}`}
+            {done ? t("survey.sent") :`${pad(step + 1)} / ${pad(total)}`}
           </span>
         </div>
       </header>
@@ -106,8 +108,8 @@ export function Survey() {
       </main>
 
       <footer className="flex justify-between border-t border-rule px-8 py-5">
-        <span className="label text-muted">A box of home, built from your memories</span>
-        <span className="label hidden text-muted sm:inline">Est. from memory</span>
+        <span className="label text-muted">{t("survey.tagline")}</span>
+        <span className="label hidden text-muted sm:inline">{t("survey.est")}</span>
       </footer>
     </div>
   );

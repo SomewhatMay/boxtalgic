@@ -1,5 +1,6 @@
 import { ApiError, FunctionCallingConfigMode, type Content, type Tool, type FunctionCall, type GenerateContentResponse } from "@google/genai";
 import { getGemini, MODEL, MODEL_CHAIN } from "@/lib/gemini";
+import { DEFAULT_LOCALE, getLocaleName, type Locale } from "@/lib/i18n/config";
 import type { Box, Candle, RecipeOption, Spice, Stamp, SurveyAnswers } from "@/lib/types";
 import { findPlaces } from "./places";
 import { searchStamps, type StampCandidate } from "./stamps";
@@ -116,7 +117,13 @@ const TOOLS = [
   },
 ] as unknown as Tool[]; // lowercase JSON-schema types work with the API (see scripts/probe-tools.mjs)
 
-function prompt(a: SurveyAnswers) {
+function languageRule(locale: Locale) {
+  if (locale === DEFAULT_LOCALE) return "Write warmly and specifically, in English.";
+  const lang = getLocaleName(locale);
+  return `Write warmly and specifically. LANGUAGE: write every user-facing string in submit_box in ${lang}: summary; each recipe's title, story, ingredientsToBuy, equipment and steps; each spice's name, amount and why; each stamp's title and description; each candle's name, notes (top/heart/base) and description. Their answers may be in ${lang}; read them as they are. Keep ALL tool arguments in English (web_search query, find_places what/area, search_stamps country/subject) for better results, and keep place as "City, Country" in English.`;
+}
+
+function prompt(a: SurveyAnswers, locale: Locale) {
   return `You design a "nostalgia box" for someone who moved away from home. We ship: 3-5 non-perishable spices for an iconic dish, 1-3 real vintage postage stamps from their home country, and a scented candle. The user can swap the dish and the candle, so you propose 3 of each, best first. They buy the fresh ingredients themselves.
 
 Their answers:
@@ -131,7 +138,7 @@ Research with the tools (be quick; call several tools in parallel in one turn wh
 2. The memory scene: the smells, sounds and sights of that place.
 3. Pick 3 different iconic dishes that can be cooked at home and fit their foods/restaurants (the best match first); know each one's typical spices.
 4. Stamps: search_stamps(country, subject) with the city name as one subject and 1-2 broad words from their memory (e.g. 'mosque', 'lake'). Prefer candidates that clearly relate to the place or memory.
-Then call submit_box. Rules: ingredientsToBuy = fresh/perishable items only (meat, fish, vegetables, herbs, dairy, eggs, bread; assume they already have flour, sugar, oil, salt); recipeOptions = exactly 3 distinct dishes, best first, each with its own 3-5 non-perishable spices and 4-6 concise steps; stamps MUST use candidateId values returned by search_stamps (1-3); candleOptions = exactly 3 distinct scents, best first, whose notes (top/heart/base) evoke the memory; summary 1-2 sentences; place = "City, Country"; sourceUrls = urls of web_search results you used. Write warmly and specifically, in English.`;
+Then call submit_box. Rules: ingredientsToBuy = fresh/perishable items only (meat, fish, vegetables, herbs, dairy, eggs, bread; assume they already have flour, sugar, oil, salt); recipeOptions = exactly 3 distinct dishes, best first, each with its own 3-5 non-perishable spices and 4-6 concise steps; stamps MUST use candidateId values returned by search_stamps (1-3); candleOptions = exactly 3 distinct scents, best first, whose notes (top/heart/base) evoke the memory; summary 1-2 sentences; place = "City, Country"; sourceUrls = urls of web_search results you used. ${languageRule(locale)}`;
 }
 
 type Ctx = {
@@ -300,7 +307,7 @@ const retryable = (e: unknown) => {
   return st === undefined || st === 429 || st >= 500; // undefined = network/timeout
 };
 
-export async function designBox(answers: SurveyAnswers): Promise<Box> {
+export async function designBox(answers: SurveyAnswers, locale: Locale = DEFAULT_LOCALE): Promise<Box> {
   const ai = getGemini();
   if (!ai) throw new Error("GEMINI_API_KEY is not set");
   const start = Date.now();
@@ -346,7 +353,7 @@ export async function designBox(answers: SurveyAnswers): Promise<Box> {
   }
 
   const ctx: Ctx = { stamps: new Map(), stampByUrl: new Map(), sources: new Map(), searchOrder: [] };
-  const contents: Content[] = [{ role: "user", parts: [{ text: prompt(answers) }] }];
+  const contents: Content[] = [{ role: "user", parts: [{ text: prompt(answers, locale) }] }];
   const out: { box?: Box } = {}; // holder so TS does not narrow across closures
   let resubmitAsked = false;
 

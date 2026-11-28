@@ -133,4 +133,19 @@ export const fr: Record<DictKey, string> = {
   "home.start": "Créer votre boîte",
 
   "language.label": "Langue",
+
+  // survey-finish (feat/finish-survey): hometown hints, map captions, dictation
+  "survey.hometown.locate": "Entrée ↵ pour le trouver sur la carte",
+  "survey.hometown.orClickMap": "ou cliquez sur la carte",
+  "survey.hometown.continue": "Entrée ↵ pour continuer",
+  "map.sea": "Rien que la mer ici — essayez la terre ferme",
+  "map.clickToPin": "Cliquez sur la carte pour placer une épingle",
+  "map.dragZoom": "Glisser · Molette pour zoomer",
+  "dictation.start": "Dicter votre réponse",
+  "dictation.stop": "Arrêter la dictée",
+  "dictation.listening": "À l'écoute…",
+  "dictation.denied": "Micro bloqué — vous pouvez toujours écrire.",
+  "dictation.noSpeech": "Rien entendu — réessayez, ou écrivez.",
+  "dictation.error": "La dictée s'est arrêtée — vous pouvez toujours écrire.",
+  // end survey-finish
 };
