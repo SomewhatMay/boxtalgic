@@ -1,4 +1,9 @@
-// Survey (one question at a time) -> "Designing your box" loading -> /box. Not built yet.
+import type { Metadata } from "next";
+import { Survey } from "@/components/survey/Survey";
+
+export const metadata: Metadata = { title: "Tell us about home — boxtalgic" };
+
+// Survey (one question at a time) -> "Designing your box" loader -> /box.
 export default function SurveyPage() {
-  return <main className="min-h-screen grid place-items-center">Survey — coming soon</main>;
+  return <Survey />;
 }
