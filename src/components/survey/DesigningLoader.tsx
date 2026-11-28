@@ -162,7 +162,7 @@ function Postmark({ place, still, t }: { place: string; still: boolean; t: TFn }
         </defs>
         <motion.circle cx="180" cy="180" r="168" fill="none" stroke="currentColor" strokeWidth="1" {...draw(0)} />
         <motion.circle cx="180" cy="180" r="118" fill="none" stroke="currentColor" strokeWidth="1" {...draw(0.3)} />
-        <text className="fill-current" style={{ fontFamily: "var(--font-mono)", fontSize: 15, letterSpacing: "0.2em" }}>
+        <text className="fill-current" style={{ fontFamily: "var(--font-mono)", fontSize: 16, letterSpacing: "0.2em" }}>
           <textPath href="#pm-ring" textLength={2 * Math.PI * 138 - 8}>
             {ring.repeat(Math.max(1, Math.round(60 / ring.length)))}
           </textPath>
