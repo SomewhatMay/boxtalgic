@@ -191,9 +191,9 @@ export default function CurvedReel() {
             {chapters.map((c) => (
               <div key={c.id} aria-hidden className="invisible [grid-area:1/1]">
                 <p className="font-serif text-[clamp(36px,4vw,56px)] leading-[1.05]">
-                  {c.id}. {c.heading}
+                  {c.id}. {t(c.headingKey)}
                 </p>
-                <p className="mx-auto mt-3 max-w-[640px] font-mono text-[18px] leading-[1.5]">{c.line}</p>
+                <p className="mx-auto mt-3 max-w-[640px] font-mono text-[18px] leading-[1.5]">{t(c.lineKey)}</p>
               </div>
             ))}
             <AnimatePresence mode="wait">
