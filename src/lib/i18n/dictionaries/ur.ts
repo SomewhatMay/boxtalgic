@@ -134,4 +134,20 @@ export const ur: Record<DictKey, string> = {
   "home.start": "اپنا ڈبہ شروع کریں",
 
   "language.label": "زبان",
+
+  // survey-finish (feat/finish-survey): hometown hints, map captions, dictation
+  "survey.hometown.locate": "نقشے پر تلاش کرنے کے لیے Enter ↵ دبائیں",
+  "survey.hometown.orClickMap": "یا نقشے پر کلک کریں",
+  "survey.hometown.continue": "جاری رکھنے کے لیے Enter ↵ دبائیں",
+  "map.sea": "وہاں تو صرف سمندر ہے — خشکی پر کوشش کریں",
+  "map.clickToPin": "پن لگانے کے لیے نقشے پر کلک کریں",
+  "map.dragZoom": "گھسیٹیں · زوم کے لیے اسکرول کریں",
+  "dictation.start": "اپنا جواب بول کر لکھوائیں",
+  "dictation.stop": "بول کر لکھوانا بند کریں",
+  "dictation.listening": "سن رہے ہیں…",
+  "dictation.denied": "مائیکروفون بند ہے — آپ اب بھی ٹائپ کر سکتے ہیں۔",
+  "dictation.noSpeech": "کچھ سنائی نہیں دیا — دوبارہ کوشش کریں، یا ٹائپ کریں۔",
+  "dictation.error": "ڈکٹیشن رک گئی — آپ اب بھی ٹائپ کر سکتے ہیں۔",
+  "map.unavailable": "نقشہ دستیاب نہیں — بس جگہ کا نام لکھ دیں",
+  // end survey-finish
 };
