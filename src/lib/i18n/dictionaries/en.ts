@@ -168,6 +168,20 @@ export const en = {
   "box.canvas.pantry": "BOXTALGIC / PANTRY",
   // box-scene
   "box.tapToOpen": "Tap to open",
+  // box-panel
+  "panel.choose.scent": "Choose a different scent",
+  "panel.choose.dish": "Choose a different dish",
+  "panel.choose.scentSearchLabel": "Search scents",
+  "panel.choose.dishSearchLabel": "Search dishes",
+  "panel.choose.scentPlaceholder": "Search scents — e.g. jasmine, rain, cedar",
+  "panel.choose.dishPlaceholder": "Search dishes — e.g. buns, gravy, paprika",
+  "panel.choose.recommended": "Recommended for you",
+  "panel.choose.ourScents": "Our scents",
+  "panel.choose.noScents": "No scents match",
+  "panel.choose.noDishes": "No dishes match",
+  "panel.choose.scentUpdated": "Scent updated",
+  "panel.choose.dishUpdated": "Dish updated",
+  "panel.choose.clear": "Clear search",
 };
 
 export type DictKey = keyof typeof en;

@@ -157,4 +157,18 @@ export const es: Record<DictKey, string> = {
   "box.canvas.pantry": "BOXTALGIC / DESPENSA",
   // box-scene
   "box.tapToOpen": "Toca para abrir",
+  // box-panel
+  "panel.choose.scent": "Elegir otro aroma",
+  "panel.choose.dish": "Elegir otro plato",
+  "panel.choose.scentSearchLabel": "Buscar aromas",
+  "panel.choose.dishSearchLabel": "Buscar platos",
+  "panel.choose.scentPlaceholder": "Buscar aromas — p. ej. jazmín, lluvia, cedro",
+  "panel.choose.dishPlaceholder": "Buscar platos — p. ej. bollos, salsa, pimentón",
+  "panel.choose.recommended": "Recomendado para ti",
+  "panel.choose.ourScents": "Nuestros aromas",
+  "panel.choose.noScents": "Ningún aroma coincide",
+  "panel.choose.noDishes": "Ningún plato coincide",
+  "panel.choose.scentUpdated": "Aroma actualizado",
+  "panel.choose.dishUpdated": "Plato actualizado",
+  "panel.choose.clear": "Borrar búsqueda",
 };
