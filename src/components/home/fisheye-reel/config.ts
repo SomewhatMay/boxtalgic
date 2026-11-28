@@ -25,7 +25,7 @@ export const REEL_GL = {
   FOCUS_RANGE: 0.6, // distance (in frame widths) over which the centred frame regains full colour
 
   // Quality
-  DPR_MAX: 2,
+  DPR_MAX: 1.5, // full-screen canvas: 2× quadruples the pixels shaded per frame for little visible gain
   RIBBON_PX_PER_SEGMENT: 8, // ≥1 ribbon segment per 8px of film
   PHOTO_SEGMENTS: [48, 4] as const,
 

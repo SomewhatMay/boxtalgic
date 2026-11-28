@@ -16,16 +16,20 @@ export const chapters: Chapter[] = [
 // Shown when the reel finishes: slides in from the right.
 export const closing = { heading: "Curate your box.", cta: "Begin ▸", href: "/survey" };
 
+// Homes around the world: 3 places per step, ending in Toronto (the new home).
+// Free Unsplash photos, credits in public/how-it-works/places/CREDITS.md. The reel uses the 1500×1000
+// copies in places/sm/ (about 300 KB each) so it loads fast; the 2400px originals stay alongside.
 export const frames: ReelFrame[] = [
-  { chapter: 1, src: "/how-it-works/01-home-shelves.jpg", alt: "A lived-in living room with shelves, a radio and plants", leak: true },
-  { chapter: 1, src: "/how-it-works/02-school-bus.jpg", alt: "School buses seen through a window in golden light" },
-  { chapter: 1, src: "/how-it-works/03-our-street.jpg", alt: "A tree-lined street with scooters and shops" },
-  { chapter: 2, src: "/how-it-works/04-tea.jpg", alt: "A tea set by a sunny window" },
-  { chapter: 2, src: "/how-it-works/05-spices.jpg", alt: "Bins of dried teas and spices" },
-  { chapter: 2, src: "/how-it-works/06-scent.jpg", alt: "A lit candle on a wooden table", leak: true },
-  { chapter: 2, src: "/how-it-works/07-recipe.jpg", alt: "A fountain pen writing on lined paper" },
-  { chapter: 2, src: "/how-it-works/08-postcard.jpg", alt: "Handwritten postcards with flower stamps" },
-  { chapter: 3, src: "/how-it-works/09-box-arrives.jpg", alt: "Hands untying the string on a cardboard box" },
-  { chapter: 3, src: "/how-it-works/10-the-table.jpg", alt: "A warm table by a window with snow outside", leak: true },
-  { chapter: 4, src: "/how-it-works/11-wall-of-homes.jpg", alt: "Old postcards from different places laid together" },
+  { chapter: 1, src: "/how-it-works/places/sm/01-chefchaouen.jpg", alt: "Blue painted steps lined with flower pots in Chefchaouen, Morocco" },
+  { chapter: 1, src: "/how-it-works/places/sm/02-hoi-an.jpg", alt: "Cyclists on a lantern-lit street in Hội An, Vietnam" },
+  { chapter: 1, src: "/how-it-works/places/sm/03-guanajuato.jpg", alt: "Colourful houses on the hills of Guanajuato, Mexico" },
+  { chapter: 2, src: "/how-it-works/places/sm/04-marrakech.jpg", alt: "A busy souk with paintings and lanterns in Marrakech, Morocco" },
+  { chapter: 2, src: "/how-it-works/places/sm/05-jaipur.jpg", alt: "Decorated horses passing the Hawa Mahal in Jaipur, India" },
+  { chapter: 2, src: "/how-it-works/places/sm/06-seoul.jpg", alt: "A crowded covered market street in Seoul, South Korea" },
+  { chapter: 3, src: "/how-it-works/places/sm/07-lagos.jpg", alt: "Yellow buses and market stalls from above in Lagos, Nigeria" },
+  { chapter: 3, src: "/how-it-works/places/sm/08-havana.jpg", alt: "A colourful street with a Cuban flag in Havana, Cuba" },
+  { chapter: 3, src: "/how-it-works/places/sm/09-rainbow-mountain.jpg", alt: "The striped slopes of Rainbow Mountain near Cusco, Peru" },
+  { chapter: 4, src: "/how-it-works/places/sm/10-lisbon.jpg", alt: "A yellow tram on a cobbled street in Lisbon, Portugal" },
+  { chapter: 4, src: "/how-it-works/places/sm/11-hong-kong.jpg", alt: "Neon signs over a rainy street in Hong Kong" },
+  { chapter: 4, src: "/how-it-works/places/sm/12-toronto.jpg", alt: "Colourful shopfronts in Kensington Market, Toronto, Canada" },
 ];

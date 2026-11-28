@@ -35,7 +35,9 @@ type Props = {
 
 /** Decorative WebGL layer; all content is mirrored in HTML by FisheyeReel. */
 export default function FisheyeCanvas(props: Props) {
-  const frameloop = !props.running ? "never" : props.flat ? "demand" : "always";
+  // Draw on demand only: a frame is rendered when the film moves (scroll / drag invalidates), and
+  // useFrame keeps requesting frames until the easing settles. An idle reel costs nothing.
+  const frameloop = !props.running ? "never" : "demand";
   return (
     <Canvas
       aria-hidden
@@ -53,34 +55,49 @@ export default function FisheyeCanvas(props: Props) {
 
 type Textures = { film: Texture; photos: Texture[]; covers: Array<[number, number, number, number]> };
 
+// Photos come from the shared cache (textures.ts) and only reload when the frame list changes;
+// the film band is redrawn on resize (cheap, no network).
 function useReelTextures(layout: ReelLayout, frames: readonly ReelFrame[], dpr: number, maxSize: number): Textures | null {
-  const [textures, setTextures] = useState<Textures | null>(null);
+  const [photos, setPhotos] = useState<{ photos: Texture[]; covers: Textures["covers"] } | null>(null);
   useEffect(() => {
     let cancelled = false;
-    let built: Textures | null = null;
-    (async () => {
-      await document.fonts.ready; // edge print uses the site's mono font
-      const loaded = await Promise.all(frames.map(loadPhoto)); // logs an error per failed photo
-      const placeholder = loaded.some((t) => !t) ? makePlaceholderPhoto() : null;
-      const photos = loaded.map((t) => t ?? (placeholder as Texture));
-      built = { film: makeFilmTexture(layout, SITE_NAME, dpr, maxSize), photos, covers: photos.map(coverFit) };
-      if (cancelled) dispose(built);
-      else setTextures(built);
-    })().catch((error: unknown) => console.error("[reel] texture setup failed", error));
+    let placeholder: Texture | null = null;
+    Promise.all(frames.map(loadPhoto)) // logs an error per failed photo
+      .then((loaded) => {
+        if (cancelled) return;
+        placeholder = loaded.some((t) => !t) ? makePlaceholderPhoto() : null;
+        const list = loaded.map((t) => t ?? (placeholder as Texture));
+        setPhotos({ photos: list, covers: list.map(coverFit) });
+      })
+      .catch((error: unknown) => console.error("[reel] photo setup failed", error));
     return () => {
       cancelled = true;
-      if (built) dispose(built);
+      placeholder?.dispose();
     };
-  }, [layout, frames, dpr, maxSize]);
-  return textures;
-}
+  }, [frames]);
 
-function dispose(t: Textures) {
-  new Set([t.film, ...t.photos]).forEach((texture) => texture.dispose());
+  const [film, setFilm] = useState<Texture | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let built: Texture | null = null;
+    document.fonts.ready // edge print uses the site's mono font
+      .then(() => {
+        if (cancelled) return;
+        built = makeFilmTexture(layout, SITE_NAME, dpr, maxSize);
+        setFilm(built);
+      })
+      .catch((error: unknown) => console.error("[reel] film texture failed", error));
+    return () => {
+      cancelled = true;
+      built?.dispose();
+    };
+  }, [layout, dpr, maxSize]);
+
+  return useMemo(() => (film && photos ? { film, ...photos } : null), [film, photos]);
 }
 
 function Loop({ layout, frames, controller, flat, onActiveChange }: Props) {
-  const { camera, invalidate, viewport, gl } = useThree();
+  const { camera, invalidate, viewport, gl, scene } = useThree();
   const textures = useReelTextures(
     layout,
     frames,
@@ -178,6 +195,24 @@ function Loop({ layout, frames, controller, flat, onActiveChange }: Props) {
   useEffect(() => () => ribbonMaterial?.dispose(), [ribbonMaterial]);
   useEffect(() => () => photoMaterials.forEach((m) => m.dispose()), [photoMaterials]);
 
+  // Warm-up: upload every photo to the GPU and compile the shaders now, while the reel is still
+  // off-screen (or before the first paint), instead of on the first visible frame, which caused the
+  // stutter when scrolling into it. Then draw one frame so it's ready the moment it appears.
+  useEffect(() => {
+    if (!textures || !ribbonMaterial) return;
+    const id = requestAnimationFrame(() => {
+      try {
+        for (const t of new Set([textures.film, ...textures.photos])) gl.initTexture(t);
+        gl.compile(scene, camera);
+        gl.render(scene, camera);
+      } catch (error) {
+        console.error("[reel] warm-up failed", error);
+      }
+      invalidate();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [textures, ribbonMaterial, photoMaterials, gl, scene, camera, invalidate]);
+
   useFrame((state, delta) => {
     const c = controller.current;
     const steps = Math.min(delta, 0.05) * 60; // frame-rate independent easing
@@ -189,6 +224,12 @@ function Loop({ layout, frames, controller, flat, onActiveChange }: Props) {
       c.current += (c.target - c.current) * (1 - Math.pow(1 - REEL_GL.LERP, steps));
       const raw = MathUtils.clamp((c.current - previous) / Math.max(steps, 1e-3), -REEL_GL.VELOCITY_CLAMP, REEL_GL.VELOCITY_CLAMP);
       c.velocity += (raw - c.velocity) * (1 - Math.pow(1 - REEL_GL.VELOCITY_LERP, steps));
+      // Still easing (drag / swipe / snap): ask for the next frame; otherwise settle and stop drawing.
+      if (Math.abs(c.target - c.current) > 0.05 || Math.abs(c.velocity) > 0.01) invalidate();
+      else {
+        c.current = c.target;
+        c.velocity = 0;
+      }
     }
 
     // The whole loop turns as one; frame i sits at angle i·2π/totalFrames.

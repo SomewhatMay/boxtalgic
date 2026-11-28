@@ -107,17 +107,47 @@ export function makePlaceholderPhoto(): Texture {
   return finish(new CanvasTexture(el));
 }
 
-/** Loads a frame photo (≤1600px wide, JPG/WebP recommended); resolves null on failure. */
+// One texture per photo URL for the life of the page: started early by preloadPhotos(), reused by every
+// canvas mount and layout change (resizing used to re-download and re-decode all the photos).
+const photoCache = new Map<string, Promise<Texture | null>>();
+
+function fetchPhoto(src: string): Promise<Texture | null> {
+  // Decode off the main thread when possible (createImageBitmap), so scrolling never stalls on a JPEG decode.
+  // WebGL ignores flipY for ImageBitmaps, so the bitmap is flipped at decode time instead.
+  const load =
+    typeof createImageBitmap === "function"
+      ? fetch(src)
+          .then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.blob();
+          })
+          .then((blob) => createImageBitmap(blob, { imageOrientation: "flipY" }))
+          .then((bitmap) => {
+            const t = new Texture(bitmap);
+            t.flipY = false;
+            return finish(t);
+          })
+      : new TextureLoader().loadAsync(src).then((t) => finish(t));
+  return load.catch((error: unknown) => {
+    console.error(`[reel] could not load ${src}`, error);
+    photoCache.delete(src); // let a later mount retry
+    return null;
+  });
+}
+
+/** Starts downloading + decoding the reel photos now (safe to call repeatedly). */
+export function preloadPhotos(srcs: readonly (string | undefined)[]): void {
+  if (typeof window === "undefined") return;
+  for (const src of srcs) if (src && !photoCache.has(src)) photoCache.set(src, fetchPhoto(src));
+}
+
+/** Loads a frame photo (≤1600px wide, JPG/WebP recommended); resolves null on failure. Cached per URL. */
 export function loadPhoto(frame: ReelFrame): Promise<Texture | null> {
   if (!frame.src) return Promise.resolve(null);
-  return new TextureLoader()
-    .loadAsync(frame.src)
-    .then((t) => finish(t))
-    .catch((error: unknown) => {
-      console.error(`[reel] could not load ${frame.src}`, error);
-      return null;
-    });
+  preloadPhotos([frame.src]);
+  return photoCache.get(frame.src)!;
 }
+
 
 /** Cover-fit uv transform (scale.xy, offset.xy) for an image inside a 3:2 window. */
 export function coverFit(texture: Texture): [number, number, number, number] {
