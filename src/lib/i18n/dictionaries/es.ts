@@ -133,4 +133,21 @@ export const es: Record<DictKey, string> = {
   "home.start": "Empieza tu caja",
 
   "language.label": "Idioma",
+
+  // survey-finish (feat/finish-survey): hometown hints, map captions, dictation
+  "survey.hometown.locate": "Enter ↵ para encontrarlo en el mapa",
+  "survey.hometown.orClickMap": "o haz clic en el mapa",
+  "survey.hometown.continue": "Enter ↵ para continuar",
+  "map.sea": "Ahí solo hay mar — prueba en tierra firme",
+  "map.clickToPin": "Haz clic en el mapa para poner un pin",
+  "map.dragZoom": "Arrastra · Desplaza para hacer zoom",
+  "dictation.start": "Dicta tu respuesta",
+  "dictation.stop": "Detener el dictado",
+  "dictation.listening": "Escuchando…",
+  "dictation.denied": "Micrófono bloqueado — aún puedes escribir.",
+  "dictation.noSpeech": "No te oí — inténtalo de nuevo, o escribe.",
+  "dictation.error": "El dictado se detuvo — aún puedes escribir.",
+  "dictation.unavailable": "La entrada por voz no está disponible en este navegador — prueba Chrome o Edge, o escribe.",
+  "map.unavailable": "Mapa no disponible — escribe el lugar",
+  // end survey-finish
 };

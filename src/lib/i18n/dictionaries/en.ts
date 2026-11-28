@@ -144,6 +144,23 @@ export const en = {
 
   // language picker
   "language.label": "Language",
+
+  // survey-finish (feat/finish-survey): hometown hints, map captions, dictation
+  "survey.hometown.locate": "Enter ↵ to find it on the map",
+  "survey.hometown.orClickMap": "or click the map",
+  "survey.hometown.continue": "Enter ↵ to continue",
+  "map.sea": "Nothing but sea there — try land",
+  "map.clickToPin": "Click the map to drop a pin",
+  "map.dragZoom": "Drag · Scroll to zoom",
+  "dictation.start": "Dictate your answer",
+  "dictation.stop": "Stop dictating",
+  "dictation.listening": "Listening…",
+  "dictation.denied": "Microphone blocked — you can still type.",
+  "dictation.noSpeech": "Didn't catch that — try again, or type.",
+  "dictation.error": "Dictation stopped — you can still type.",
+  "dictation.unavailable": "Voice input isn’t available in this browser — try Chrome or Edge, or just type.",
+  "map.unavailable": "Map unavailable — just type it in",
+  // end survey-finish
 };
 
 export type DictKey = keyof typeof en;

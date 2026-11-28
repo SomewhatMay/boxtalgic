@@ -2,23 +2,25 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import type { TFn } from "@/lib/i18n/translate";
 import { saveAnswers, saveBox } from "@/lib/session";
 import type { Box, SurveyAnswers } from "@/lib/types";
 
 const MIN_MS = 4200;
 const LINE_MS = 2000;
 
-function statusLines(hometown: string) {
-  const place = hometown.trim() || "home";
+function statusLines(hometown: string, t: TFn) {
+  const place = hometown.trim() || t("loader.placeFallback");
   return [
-    `Finding restaurants in ${place}…`,
-    "Reading menus…",
-    "Choosing your spices…",
-    "Searching the post office archives for stamps…",
-    "Pouring your candle…",
-    "Folding the box…",
-    "Writing your recipe card…",
+    t("loader.status.restaurants", { place }),
+    t("loader.status.menus"),
+    t("loader.status.spices"),
+    t("loader.status.stamps"),
+    t("loader.status.candle"),
+    t("loader.status.folding"),
+    t("loader.status.recipe"),
   ];
 }
 
@@ -27,8 +29,15 @@ function isBox(v: unknown): v is Box {
 }
 
 export function DesigningLoader({ answers }: { answers: SurveyAnswers }) {
+  const t = useT();
+  const { locale } = useLocale();
   const router = useRouter();
-  const lines = useMemo(() => statusLines(answers.hometown), [answers.hometown]);
+  const lines = useMemo(() => statusLines(answers.hometown, t), [answers.hometown, t]);
+  // Read at request time; a language switch mid-load must not refire the (quota-limited) pipeline.
+  const localeRef = useRef(locale);
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
   const [line, setLine] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState(false);
@@ -46,7 +55,7 @@ export function DesigningLoader({ answers }: { answers: SurveyAnswers }) {
     const request = fetch("/api/design-box", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(answers),
+      body: JSON.stringify({ ...answers, locale: localeRef.current }),
     }).then(async (res) => {
       if (!res.ok) throw new Error(`design-box ${res.status}`);
       const data: unknown = await res.json();
@@ -82,19 +91,20 @@ export function DesigningLoader({ answers }: { answers: SurveyAnswers }) {
   return (
     <div className="grid w-full max-w-[1200px] items-center gap-16 md:grid-cols-[1fr_auto]">
       <div>
-        <p className="label mb-8 text-muted">{error ? "Something went astray" : "Please hold — in the post"}</p>
+        <p className="label mb-8 text-muted">{t(error ? "loader.label.error" : "loader.label.designing")}</p>
         <h1 className="font-serif text-[56px] leading-[1] tracking-[-0.015em] sm:text-[80px] lg:text-[104px]">
           {error ? (
             <>
-              Your box got <em className="italic">lost</em>
+              {t("loader.error.line1")} <em className="italic">{t("loader.error.em")}</em>
               <br />
-              on the way.
+              {t("loader.error.line2")}
             </>
           ) : (
             <>
-              Designing
+              {t("loader.title.line1")}
               <br />
-              your <em className="italic">box</em>
+              {t("loader.title.line2")}
+              <em className="italic">{t("loader.title.em")}</em>
             </>
           )}
         </h1>
@@ -102,9 +112,9 @@ export function DesigningLoader({ answers }: { answers: SurveyAnswers }) {
         <div className="mt-12 h-[60px] border-t border-rule pt-5">
           {error ? (
             <div className="flex flex-wrap items-center gap-6">
-              <p className="text-muted">Nothing you wrote was lost. Let&apos;s try that again.</p>
+              <p className="text-muted">{t("loader.error.body")}</p>
               <button type="button" onClick={retry} className="btn">
-                Retry
+                {t("common.retry")}
               </button>
             </div>
           ) : (
@@ -117,7 +127,7 @@ export function DesigningLoader({ answers }: { answers: SurveyAnswers }) {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
               >
-                <span className="mr-3 text-muted">{String(line + 1).padStart(2, "0")}</span>
+                <span className="me-3 text-muted">{String(line + 1).padStart(2, "0")}</span>
                 {lines[line]}
               </motion.p>
             </AnimatePresence>
@@ -125,7 +135,7 @@ export function DesigningLoader({ answers }: { answers: SurveyAnswers }) {
         </div>
       </div>
 
-      <Postmark place={answers.hometown} still={error} />
+      <Postmark place={answers.hometown} still={error} t={t} />
     </div>
   );
 }
@@ -137,8 +147,8 @@ const draw = (delay: number) => ({
 });
 
 // Monochrome postmark: a slowly rotating circular cancellation stamp around a hand-drawn box.
-function Postmark({ place, still }: { place: string; still: boolean }) {
-  const ring = `${(place.trim() || "Home").toUpperCase()} · BOXTALGIC · POSTED WITH CARE · `;
+function Postmark({ place, still, t }: { place: string; still: boolean; t: TFn }) {
+  const ring = t("loader.postmark", { place: place.trim() || t("loader.postmarkFallback") }).toUpperCase();
   return (
     <div className="relative mx-auto h-[300px] w-[300px] md:h-[360px] md:w-[360px]" aria-hidden>
       <motion.svg
