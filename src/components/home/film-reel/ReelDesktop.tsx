@@ -12,6 +12,10 @@ const DESIGN_WIDTH = 1440;
 const STRIP_BOX_HEIGHT = 540; // strip + its 1° tilt across the viewport
 const DWELL = 0.06; // fraction of scroll each state holds still
 const LAST = REEL_STATES.length - 1;
+// Snappy, critically-damped follow: smooths wheel steps without trailing the scroll.
+const FOLLOW_SPRING = { stiffness: 260, damping: 40, mass: 0.6, restDelta: 0.5 } as const;
+const ENTRY_SLIDE_X = 480; // strip slides in from the right by this many Figma px
+const ENTRY_RISE_Y = 48;
 // Figma columns @1440: numeral 228 · heading 540 · gap 80 · body 520
 // Fixed-height text row (h-[190px]) keeps the strip from resizing between states.
 const GRID = "grid grid-cols-[minmax(0,228fr)_minmax(0,540fr)_minmax(0,80fr)_minmax(0,520fr)]";
@@ -45,7 +49,14 @@ export function ReelDesktop() {
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   const rawX = useTransform(scrollYProgress, (p) => mappingRef.current(p));
-  const x = useSpring(rawX, { stiffness: 80, damping: 20 });
+  const x = useSpring(rawX, FOLLOW_SPRING);
+
+  // Entrance: as the section scrolls into view, the stage fades/rises in and the strip slides in.
+  const { scrollYProgress: entry } = useScroll({ target: sectionRef, offset: ["start end", "start start"] });
+  const entryOpacity = useTransform(entry, [0.2, 0.8], [0, 1]);
+  const entryY = useTransform(entry, [0, 1], [ENTRY_RISE_Y, 0]);
+  const entryX = useTransform(entry, [0, 1], [ENTRY_SLIDE_X, 0]);
+  const stripX = useTransform(() => x.get() + entryX.get());
 
   const activeRef = useRef(0);
   useMotionValueEvent(scrollYProgress, "change", (p) => {
@@ -79,6 +90,7 @@ export function ReelDesktop() {
       style={{ height: `${REEL_STATES.length * 100}vh` }}
     >
       <div className="sticky top-0 flex h-screen flex-col overflow-hidden pt-24">
+        <motion.div className="flex min-h-0 flex-1 flex-col" style={{ opacity: entryOpacity, y: entryY }}>
         <div className="flex items-start justify-between px-8 pt-[54px]">
           <h2 id="reel-title" className="label text-muted">
             HOW IT WORKS
@@ -103,7 +115,7 @@ export function ReelDesktop() {
               transform: `translateY(-50%) scale(${scale}) rotate(${STRIP.tiltDeg}deg)`,
             }}
           >
-            <motion.div className="will-change-transform" style={{ x }}>
+            <motion.div className="will-change-transform" style={{ x: stripX }}>
               <FilmStrip />
             </motion.div>
           </div>
@@ -152,6 +164,7 @@ export function ReelDesktop() {
             )}
           </div>
         </div>
+        </motion.div>
       </div>
     </section>
   );

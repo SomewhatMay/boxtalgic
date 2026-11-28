@@ -17,8 +17,9 @@ const EDGE = "absolute font-mono whitespace-nowrap";
 export const FilmStrip = memo(function FilmStrip() {
   return (
     <div aria-hidden className="relative" style={{ width: STRIP.width, height: STRIP.height }}>
+      {/* Film base + gloss, pre-rendered from Figma's SVGs (their blur filter is too costly to paint live). */}
       <div className="absolute" style={{ inset: "-4.1% -0.72% -15.57% -0.72%" }}>
-        <Image src="/reel/film-strip.svg" alt="" fill unoptimized priority className="max-w-none" />
+        <Image src="/reel/film-strip.webp" alt="" fill unoptimized priority className="max-w-none" />
       </div>
 
       {REEL_FRAMES.map((frame, i) => (
@@ -72,10 +73,6 @@ export const FilmStrip = memo(function FilmStrip() {
       <span className={`${EDGE} text-[10px] tracking-[0.1em] text-film-cream/55`} style={{ left: 340, top: 330 }}>
         — START —
       </span>
-
-      <div className="absolute inset-0 mix-blend-screen">
-        <Image src="/reel/film-gloss.svg" alt="" fill unoptimized className="max-w-none" />
-      </div>
     </div>
   );
 });

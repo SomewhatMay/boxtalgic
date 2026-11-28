@@ -2,45 +2,46 @@ import Image from "next/image";
 import type { ReelFrame } from "@/lib/reel";
 
 // Figma "Film / Frame" (44:96): one 35mm 3:2 frame with the roll's colour grade.
-const PLACEHOLDER = "linear-gradient(127deg, rgb(227,201,166) 0%, rgb(176,138,102) 41.667%, rgb(94,70,54) 83.333%)";
-const VIGNETTE =
-  "url(\"data:image/svg+xml;utf8,<svg viewBox='0 0 540 360' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect width='100%' height='100%' fill='url(%23g)'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(30 0 0 20 270 180)'><stop stop-color='rgba(0,0,0,0)' offset='0.6'/><stop stop-color='rgba(26,14,6,0.45)' offset='1'/></radialGradient></defs></svg>\")";
+// Figma builds the grade from 6 blend-mode layers; blend modes make every repaint of the
+// moving strip expensive, so the look is reproduced here with plain gradients + a CSS filter.
+
+// Figma placeholder gradient with the warm/faded/desaturated grade already applied.
+const GRADED_PLACEHOLDER =
+  "linear-gradient(127deg, rgb(222,193,158) 0%, rgb(171,131,96) 41.667%, rgb(96,70,52) 83.333%)";
+// Same grade for real photos (matte, warm, slightly desaturated).
+const PHOTO_GRADE = "[filter:sepia(0.35)_contrast(0.95)_saturate(0.85)_brightness(1.02)]";
+// Figma vignette: ellipse 300×200 centred, clear to 60%, rgba(26,14,6,0.45) at the edge.
+const VIGNETTE = "radial-gradient(55.6% 55.6% at 50% 50%, rgba(26,14,6,0) 60%, rgba(26,14,6,0.45) 100%)";
+// Figma light leak: warm flare from the left edge (normal blending, alphas tuned to match screen).
 const LIGHT_LEAK =
-  "url(\"data:image/svg+xml;utf8,<svg viewBox='0 0 540 360' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect width='100%' height='100%' fill='url(%23g)'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(20.769 0 0 20 0 100)'><stop stop-color='rgba(255,90,20,0.9)' offset='0'/><stop stop-color='rgba(255,119,42,0.65)' offset='0.2'/><stop stop-color='rgba(255,148,64,0.4)' offset='0.4'/><stop stop-color='rgba(255,192,112,0)' offset='1'/></radialGradient></defs></svg>\")";
+  "radial-gradient(38.5% 55.6% at 0% 27.8%, rgba(255,90,20,0.7) 0%, rgba(255,119,42,0.5) 20%, rgba(255,148,64,0.3) 40%, rgba(255,192,112,0) 100%)";
 
 type Props = {
   frame: ReelFrame;
   className?: string;
   sizes?: string;
-  /** Fade the grade on hover. Off inside the moving strip: it forces repaints while scrolling. */
+  /** Ease a photo to full colour on desktop hover. Off inside the moving strip. */
   hoverReveal?: boolean;
 };
 
 export function FilmFrame({ frame, className = "", sizes = "540px", hoverReveal = true }: Props) {
+  const overlays = frame.lightLeak ? `${LIGHT_LEAK}, ${VIGNETTE}` : VIGNETTE;
   return (
     <div className={`group relative overflow-hidden bg-film-base ${className}`}>
       {frame.src ? (
-        <Image src={frame.src} alt={frame.alt ?? ""} fill sizes={sizes} className="object-cover" />
+        <Image
+          src={frame.src}
+          alt={frame.alt ?? ""}
+          fill
+          sizes={sizes}
+          className={`object-cover ${PHOTO_GRADE} ${
+            hoverReveal ? "transition-[filter] duration-[900ms] ease-out-soft md:group-hover:filter-none" : ""
+          }`}
+        />
       ) : (
-        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: PLACEHOLDER }} />
+        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: GRADED_PLACEHOLDER }} />
       )}
-      {/* Colour grade: eases off on desktop hover to reveal full colour. */}
-      <div
-        aria-hidden
-        className={`absolute inset-0 ${
-          hoverReveal ? "transition-opacity duration-[900ms] ease-out-soft md:group-hover:opacity-0" : ""
-        }`}
-      >
-        <div className="absolute inset-0 bg-[#33261c] mix-blend-lighten" />
-        <div className="absolute inset-0 bg-[#d08a3c] mix-blend-soft-light opacity-35" />
-        <div className="absolute inset-0 bg-[#f2e3c8] mix-blend-darken" />
-        <div className="absolute inset-0 bg-[#8a8a8a] mix-blend-saturation opacity-25" />
-      </div>
-      <div aria-hidden className="absolute inset-0 mix-blend-multiply" style={{ backgroundImage: VIGNETTE }} />
-      {frame.lightLeak && (
-        <div aria-hidden className="absolute inset-0 mix-blend-screen" style={{ backgroundImage: LIGHT_LEAK }} />
-      )}
-      <div aria-hidden className="absolute inset-0 bg-[#808080] mix-blend-overlay opacity-45" />
+      <div aria-hidden className="absolute inset-0" style={{ backgroundImage: overlays }} />
       {!frame.src && (
         <p
           aria-hidden
