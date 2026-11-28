@@ -46,17 +46,17 @@ export const FilmStrip = memo(function FilmStrip() {
         const even = i % 2 === 0;
         return (
           <div key={i}>
-            <span className={`${EDGE} text-[10px] tracking-[0.1em] text-film-amber/90`} style={{ left: 872 + base, top: 430 }}>
+            <span className={`${EDGE} text-[16px] tracking-[0.1em] text-film-amber/90`} style={{ left: 872 + base, top: 430 }}>
               ▸
             </span>
-            <span className={`${EDGE} font-bold text-[10px] tracking-[0.1em] text-film-amber/90`} style={{ left: 900 + base, top: 430 }}>
+            <span className={`${EDGE} font-bold text-[16px] tracking-[0.1em] text-film-amber/90`} style={{ left: 900 + base, top: 430 }}>
               {i + 1}
             </span>
-            <span className={`${EDGE} font-bold text-[10px] tracking-[0.1em] text-film-amber/90`} style={{ left: 1182 + base, top: 430 }}>
+            <span className={`${EDGE} font-bold text-[16px] tracking-[0.1em] text-film-amber/90`} style={{ left: 1182 + base, top: 430 }}>
               {i + 1}A
             </span>
             <span
-              className={`${EDGE} text-[9px] tracking-[0.1em] ${even ? "text-film-amber/75" : "text-film-amber/60"}`}
+              className={`${EDGE} text-[16px] tracking-[0.1em] ${even ? "text-film-amber/75" : "text-film-amber/60"}`}
               style={{ left: 680 + base + (even ? 0 : 260), top: 46 }}
             >
               {even ? `${SITE_NAME} 400 · 5063` : "◂ HOME · HERE ▸"}
@@ -68,10 +68,10 @@ export const FilmStrip = memo(function FilmStrip() {
       <span className={`${EDGE} whitespace-pre text-[18px] tracking-[0.1em] text-film-cream/90`} style={{ left: 340, top: 150 }}>
         {"▸▸  HOW IT WORKS"}
       </span>
-      <span className={`${EDGE} text-[10px] tracking-[0.1em] text-film-amber/80`} style={{ left: 340, top: 184 }}>
+      <span className={`${EDGE} text-[16px] tracking-[0.1em] text-film-amber/80`} style={{ left: 340, top: 184 }}>
         {SITE_NAME} · ROLL 01 · 10 EXP.
       </span>
-      <span className={`${EDGE} text-[10px] tracking-[0.1em] text-film-cream/55`} style={{ left: 340, top: 330 }}>
+      <span className={`${EDGE} text-[16px] tracking-[0.1em] text-film-cream/55`} style={{ left: 340, top: 330 }}>
         — START —
       </span>
     </div>

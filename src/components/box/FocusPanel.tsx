@@ -22,7 +22,7 @@ function Rows({ items }: { items: string[] }) {
   return (
     <ul className="border-t border-rule">
       {items.map((it, i) => (
-        <li key={i} className="border-b border-rule py-3 text-[15px] leading-snug">
+        <li key={i} className="border-b border-rule py-3 text-[16px] leading-snug">
           {it}
         </li>
       ))}
@@ -131,7 +131,7 @@ function Body({ box, item, onChange }: { box: Box; item: Item; onChange: (b: Box
           <Section title={t("panel.method")}>
             <ol className="border-t border-rule">
               {r.steps.map((s, i) => (
-                <li key={i} className="grid grid-cols-[40px_1fr] border-b border-rule py-4 text-[15px] leading-relaxed">
+                <li key={i} className="grid grid-cols-[40px_1fr] border-b border-rule py-4 text-[16px] leading-relaxed">
                   <span className="label pt-[3px] text-muted">{String(i + 1).padStart(2, "0")}</span>
                   <span>{s}</span>
                 </li>
@@ -153,7 +153,7 @@ function Body({ box, item, onChange }: { box: Box; item: Item; onChange: (b: Box
                   <span className="font-serif text-[26px] leading-tight">{s.name}</span>
                   <span className="label shrink-0 text-muted">{s.amount}</span>
                 </div>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{s.why}</p>
+                <p className="mt-2 text-[16px] leading-relaxed text-ink/75">{s.why}</p>
               </li>
             ))}
           </ul>
@@ -165,7 +165,7 @@ function Body({ box, item, onChange }: { box: Box; item: Item; onChange: (b: Box
         <>
           <StampImage src={s.imageUrl} alt={s.title} />
           <h2 className="mt-8 font-serif text-[40px] leading-[1.05]">{s.title}</h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{s.description}</p>
+          <p className="mt-4 text-[16px] leading-relaxed text-ink/80">{s.description}</p>
           {s.sourceUrl && (
             <a href={s.sourceUrl} target="_blank" rel="noreferrer" className="label mt-8 inline-block border-b border-ink/40 pb-0.5 text-muted hover:text-ink">
               {t("panel.stamp.source")}

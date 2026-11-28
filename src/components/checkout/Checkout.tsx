@@ -150,12 +150,12 @@ export default function Checkout() {
                 {contents(box, t).map(([k, v]) => (
                   <li key={k} className="grid grid-cols-[120px_1fr] items-baseline gap-4 border-b border-rule py-4">
                     <span className="label text-muted">{k}</span>
-                    <span className="text-[15px] leading-snug">{v}</span>
+                    <span className="text-[16px] leading-snug">{v}</span>
                   </li>
                 ))}
               </ul>
 
-              <dl className="mt-10 space-y-3 text-[15px]">
+              <dl className="mt-10 space-y-3 text-[16px]">
                 <div className="flex justify-between">
                   <dt>{t("checkout.price.box")}</dt>
                   <dd>{money(PRICE)}</dd>

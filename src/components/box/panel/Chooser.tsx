@@ -51,19 +51,19 @@ function Row({ o }: { o: ChooserOption }) {
             {o.selected && <span className="label shrink-0 text-ink">{t("options.selected")}</span>}
           </span>
           {o.notes && (
-            <span dir="auto" className="mt-1.5 block font-mono text-[15px] leading-[1.35] tracking-[0.02em] text-ink/60 [font-variant-caps:all-small-caps]">
+            <span dir="auto" className="mt-1.5 block font-mono text-[16px] leading-[1.35] tracking-[0.02em] text-ink/60 [font-variant-caps:all-small-caps]">
               {o.notes}
             </span>
           )}
           {o.meta && (
-            <span dir="auto" className="mt-1.5 block text-[14px] leading-snug text-ink/75">
+            <span dir="auto" className="mt-1.5 block text-[16px] leading-snug text-ink/75">
               {o.meta}
             </span>
           )}
           {o.tags && o.tags.length > 0 && (
             <span className="mt-2.5 flex flex-wrap gap-1.5">
               {o.tags.map((tag) => (
-                <span key={tag} dir="auto" className="border border-rule bg-paper px-2 py-[3px] font-mono text-[11px] uppercase leading-none tracking-[0.04em] text-ink/80">
+                <span key={tag} dir="auto" className="border border-rule bg-paper px-2 py-[3px] font-mono text-[16px] uppercase leading-none tracking-[0.04em] text-ink/80">
                   {tag}
                 </span>
               ))}
@@ -221,7 +221,7 @@ export function Chooser({
                   placeholder={placeholder}
                   autoComplete="off"
                   spellCheck={false}
-                  className={`block w-full appearance-none text-ellipsis rounded-none border-0 border-b border-rule bg-transparent pb-3 ps-7 pt-1 font-sans text-[15px] font-light leading-[1.5] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-ink md:text-[16px] [&::-webkit-search-cancel-button]:hidden ${query ? "pe-9" : "pe-0"}`}
+                  className={`block w-full appearance-none text-ellipsis rounded-none border-0 border-b border-rule bg-transparent pb-3 ps-7 pt-1 font-sans text-[16px] font-light leading-[1.5] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-ink md:text-[16px] [&::-webkit-search-cancel-button]:hidden ${query ? "pe-9" : "pe-0"}`}
                 />
                 {query && (
                   <button

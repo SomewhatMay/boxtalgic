@@ -36,7 +36,7 @@ export function MemoriesWall() {
         <h1 className="mt-5 font-serif text-[52px] leading-[0.95] md:text-[96px]">
           Tables set <em className="italic">far from home</em>
         </h1>
-        <p className="mt-6 max-w-[520px] text-[15px] leading-[1.6] text-muted">
+        <p className="mt-6 max-w-[520px] text-[16px] leading-[1.6] text-muted">
           Eighteen notes from people who opened a box and, for a minute, were back in a kitchen far away.
         </p>
 
