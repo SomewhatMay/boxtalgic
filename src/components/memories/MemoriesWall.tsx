@@ -1,7 +1,6 @@
 "use client";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
-import Link from "next/link";
 import { useState } from "react";
 import { MEMORY_POSTS, type MemoryKind } from "@/lib/posts";
 import { PostCard } from "./PostCard";
@@ -21,18 +20,10 @@ export function MemoriesWall() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <header className="flex items-center justify-between border-b border-rule px-4 py-6 md:px-8">
-        <Link href="/" className="font-serif text-[28px] leading-none">
-          boxtalgia
-        </Link>
-        <div className="flex items-center gap-4">
-          <span className="label hidden text-muted sm:inline">{MEMORY_POSTS.length} memories</span>
-          <LanguagePicker />
-        </div>
-      </header>
+      <SiteHeader position="sticky" />
 
       <section className="px-4 pt-16 pb-12 md:px-8 md:pt-24">
-        <p className="label text-muted">MEMORIES</p>
+        <p className="label text-muted">MEMORIES · {MEMORY_POSTS.length}</p>
         <h1 className="mt-5 font-serif text-[52px] leading-[0.95] md:text-[96px]">
           Tables set <em className="italic">far from home</em>
         </h1>
