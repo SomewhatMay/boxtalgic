@@ -9,29 +9,38 @@ export function commonsThumb(url: string, width = 500): string | null {
 
 const images = new Map<string, Promise<void>>();
 
+/** Fetch and decode a stamp scan (thumb first, original as fallback) so the texture paint never waits on decode. */
 function loadStamp(url: string) {
   const cached = images.get(url);
   if (cached) return cached;
-  const request = new Promise<void>((resolve) => {
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => resolve();
-    const thumb = commonsThumb(url);
-    image.onerror = () => {
-      if (thumb && image.src === thumb) image.src = url;
-      else resolve();
-    };
-    image.src = thumb ?? url;
-  }).finally(() => images.delete(url));
+  const request = (async () => {
+    for (const src of [...new Set([commonsThumb(url), url])]) {
+      if (!src) continue;
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.src = src;
+      try {
+        await image.decode();
+        return;
+      } catch {
+        // try the next source
+      }
+    }
+  })().finally(() => images.delete(url));
   images.set(url, request);
   return request;
 }
 
-export function prepareBoxAssets(box: Box) {
+/** Slow networks must not hold the box hostage; stamps fall back to the engraved print. */
+const ASSET_TIMEOUT_MS = 6000;
+
+export function prepareBoxAssets(box: Box, onProgress?: (p: number) => void) {
   const models = import("../models/textures").then(({ preloadArtefactAssets }) => preloadArtefactAssets(box));
   const assets = [document.fonts.ready, models, ...(box.stamps ?? []).map(s => s.imageUrl ? loadStamp(s.imageUrl) : Promise.resolve())];
+  let settled = 0;
+  for (const a of assets) Promise.resolve(a).finally(() => onProgress?.(++settled / assets.length)).catch(() => {});
   return new Promise<void>(resolve => {
-    const timeout = window.setTimeout(resolve, 1800);
+    const timeout = window.setTimeout(resolve, ASSET_TIMEOUT_MS);
     Promise.allSettled(assets).then(() => {
       clearTimeout(timeout);
       resolve();

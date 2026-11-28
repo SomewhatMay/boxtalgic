@@ -9,6 +9,7 @@ import { FocusPanel } from "./FocusPanel";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { buildItems } from "./helpers";
 import Scene from "./Scene";
+import { BoxLoading } from "./BoxLoading";
 import { SiteHeader } from "@/components/site/SiteHeader";
 
 // Rendered client-only (see BoxClient), so sessionStorage is safe to read during init.
@@ -26,7 +27,9 @@ export default function BoxReveal() {
   const [revealed, setRevealed] = useState(false);
   const [ready, setReady] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [progress, setProgress] = useState(0);
   const onReady = useCallback(() => setReady(true), []);
+  const onProgress = useCallback((p: number) => setProgress(Math.round(p * 100) / 100), []);
   const open = useCallback(() => { if (ready) setOpened(true); }, [ready]);
   const labels = useRef<HTMLDivElement>(null);
 
@@ -54,26 +57,36 @@ export default function BoxReveal() {
   return (
     <main className={`fixed inset-0 overflow-hidden bg-black font-sans ${opened ? "" : "z-[60]"}`}>
       <div className="absolute inset-0">
-        <Scene key={run} ready={ready} opened={opened} onReady={onReady} onOpen={open} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
+        <Scene key={run} ready={ready} opened={opened} onReady={onReady} onProgress={onProgress} onOpen={open} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
       </div>
 
       <div ref={labels} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
 
+      {/* Loading veil (first run only): hides the warm-up frames, then crossfades to the glowing box. */}
+      <AnimatePresence>
+        {run === 0 && !ready && (
+          <motion.div key="veil" aria-busy="true" className="absolute inset-0 z-[12] bg-black"
+            initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.9, ease: "easeInOut" } }}>
+            <BoxLoading progress={progress} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {!opened && <button type="button" onClick={open} disabled={!ready}
-        className={`label absolute left-1/2 top-[76%] z-20 -translate-x-1/2 cursor-pointer whitespace-nowrap px-5 py-3 text-[#efcc98] transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+        className={`label absolute left-1/2 top-[76%] z-20 -translate-x-1/2 cursor-pointer whitespace-nowrap px-5 py-3 text-[#efcc98] transition-opacity duration-700 ${ready ? "opacity-100 delay-500" : "opacity-0"}`}>
         {t("box.tapToOpen")}
       </button>}
 
-      {opened && <>
-      {/* bloom flash: light pours out of the box, washes the frame, then settles */}
+      {/* bloom flash: mounted (transparent) from the start so its layer exists before the click */}
       <motion.div
         aria-hidden
         initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.92, 0.6, 0] }}
-        transition={{ duration: 1.9, times: [0, 0.16, 0.42, 1], ease: "easeOut" }}
-        className="pointer-events-none absolute inset-0 z-[15]"
+        animate={opened ? { opacity: [0, 0.92, 0.6, 0] } : { opacity: 0 }}
+        transition={opened ? { duration: 1.9, times: [0, 0.16, 0.42, 1], ease: "easeOut" } : { duration: 0 }}
+        className="pointer-events-none absolute inset-0 z-[15] will-change-[opacity]"
         style={{ background: "radial-gradient(ellipse at 50% 52%, #fffaf0 0%, #fff1cf 32%, rgba(255,236,196,0.72) 70%, rgba(246,245,242,0.5) 100%)" }}
       />
+      {opened && <>
       {/* header */}
       {/* On desktop the focus panel fills the right edge where MENU sits, so the bar steps aside while an item is open. */}
       <div className={`${tone} transition-opacity duration-500 ${inFocus ? "md:pointer-events-none md:opacity-0" : ""}`} aria-hidden={inFocus || undefined}>

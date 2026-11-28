@@ -182,6 +182,9 @@ export const en = {
   "panel.choose.scentUpdated": "Scent updated",
   "panel.choose.dishUpdated": "Dish updated",
   "panel.choose.clear": "Clear search",
+  // box-preload
+  "box.preparing": "Preparing your box…",
+  "loader.ready": "Your box is ready",
 };
 
 export type DictKey = keyof typeof en;

@@ -2,7 +2,7 @@
 import { useLocale } from "@/components/i18n/I18nProvider";
 import { Html } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import * as THREE from "three";
 import { ITEM_RISE_DUR, clamp01, easeOutCubic, lerp } from "./helpers";
 
@@ -48,7 +48,8 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const readyRef = useRef(false);
-  const [ready, setReady] = useState(false);
+  const shown = useRef<boolean | null>(null);
+  const labelEl = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -64,16 +65,30 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
     };
   }, [hovered]);
 
+  // Label opacity is written straight to the DOM so the rise never triggers a React render.
+  const paintLabel = useCallback(() => {
+    if (labelEl.current) labelEl.current.style.opacity = String(readyRef.current && !focusedId ? (hovered ? 1 : 0.62) : 0);
+  }, [focusedId, hovered]);
+  useEffect(paintLabel, [paintLabel]);
+
   useFrame((_, dt) => {
     const g = outer.current;
     const inn = inner.current;
     if (!g || !inn) return;
     const t = time.current;
     const p = clamp01((t - delay) / ITEM_RISE_DUR);
-    g.visible = p > 0;
+    // Hide the artefact by its drawables only: the group (and any light inside, e.g. the
+    // candle) stays in the scene so the light count, and with it every program, is constant.
+    const show = p > 0;
+    if (shown.current !== show) {
+      shown.current = show;
+      inn.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite) o.visible = show;
+      });
+    }
     if (p >= 1 && !readyRef.current) {
       readyRef.current = true;
-      setReady(true);
+      paintLabel();
     }
     const e = easeOutCubic(p);
     const bob = Math.sin(t * 1.1 + phase) * 0.06 * e;
@@ -124,26 +139,28 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
   });
 
   const over = (ev: ThreeEvent<PointerEvent>) => {
+    if (!readyRef.current) return; // hidden in the closed box: let the box take the event
     ev.stopPropagation();
-    if (readyRef.current && !focusedId) setHovered(true);
+    if (!focusedId) setHovered(true);
   };
   const out = () => setHovered(false);
   const click = (ev: ThreeEvent<MouseEvent>) => {
+    if (!readyRef.current) return;
     ev.stopPropagation();
-    if (!readyRef.current || dimmed) return;
+    if (dimmed) return;
     setHovered(false);
     onSelect(id);
   };
 
   return (
-    <group ref={outer} visible={false}>
+    <group ref={outer}>
       <group ref={inner} onPointerOver={over} onPointerOut={out} onClick={click}>
         {children}
       </group>
       <Html center portal={labels as RefObject<HTMLElement>} position={[0, labelY, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
         <div
-          className="label whitespace-nowrap text-ink transition-opacity duration-700"
-          style={{ opacity: ready && !focusedId ? (hovered ? 1 : 0.62) : 0 }}
+          ref={labelEl}
+          className="label whitespace-nowrap text-ink opacity-0 transition-opacity duration-700"
         >
           {label}
         </div>

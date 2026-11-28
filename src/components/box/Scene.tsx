@@ -1,7 +1,7 @@
 "use client";
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef, useState, type RefObject } from "react";
+import { memo, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import type { Box } from "@/lib/types";
 import { Artefact } from "./Artefact";
@@ -27,9 +27,11 @@ const TILTS: [number, number, number][] = [
 ];
 
 // Count slow frames over a short window so a single upload cannot lower quality.
-function AdaptiveResolution() {
+// The DPR lives in Scene state: a Canvas `dpr` range is re-applied on every Scene render, which
+// snapped the canvas back to full size (a resize and render-target reallocation) on the open click.
+function AdaptiveResolution({ setDpr }: { setDpr: (dpr: number) => void }) {
   const samples = useRef({ frames: 0, slow: 0 });
-  useFrame(({ viewport, setDpr }, dt) => {
+  useFrame(({ viewport }, dt) => {
     if (viewport.dpr <= 0.75 || dt <= 0) return;
     const window = samples.current;
     window.frames++;
@@ -166,7 +168,8 @@ function RecipePiece({ box, kind }: { box: Box; kind: "recipe" | "spices" }) {
   );
 }
 
-function Artefacts({ box, items, focusedId, onSelect, labels }: SceneProps) {
+// Memoised: opening the box re-renders Scene, and the artefacts do not depend on it.
+const Artefacts = memo(function Artefacts({ box, items, focusedId, onSelect, labels }: SceneProps) {
   const { slots, itemScale } = useSlots(items.length);
   return (
     <>
@@ -193,7 +196,7 @@ function Artefacts({ box, items, focusedId, onSelect, labels }: SceneProps) {
       ))}
     </>
   );
-}
+});
 
 type SceneProps = {
   labels: RefObject<HTMLDivElement | null>;
@@ -203,11 +206,12 @@ type SceneProps = {
   onSelect: (id: string) => void;
 };
 
-export default function Scene(props: SceneProps & { onClear: () => void; onDone: () => void; onOpen: () => void; onReady: () => void; ready: boolean; opened: boolean }) {
+export default function Scene(props: SceneProps & { onClear: () => void; onDone: () => void; onOpen: () => void; onReady: () => void; onProgress?: (p: number) => void; ready: boolean; opened: boolean }) {
   const focused = props.focusedId !== null;
+  const [dpr, setDpr] = useState(() => Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)));
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={dpr}
       camera={{ fov: 32, position: [1.2, 3.1, 8.3], near: 0.1, far: 60 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
@@ -216,8 +220,9 @@ export default function Scene(props: SceneProps & { onClear: () => void; onDone:
       }}
       onPointerMissed={props.onClear}
     >
-      <RevealClock opened={props.opened} onReady={props.onReady} box={props.box} duration={revealDoneAt(props.items.length)} onDone={props.onDone}>
-        <AdaptiveResolution />
+      <RevealClock opened={props.opened} onReady={props.onReady} onProgress={props.onProgress} box={props.box} duration={revealDoneAt(props.items.length)} onDone={props.onDone}>
+        {/* Sample only after warm-up: compile frames are slow by design and must not cost resolution. */}
+        {props.ready && <AdaptiveResolution setDpr={setDpr} />}
         <Atmosphere />
         <CameraRig focused={focused} />
         <BoxModel ready={props.ready} opened={props.opened} onOpen={props.onOpen} place={props.box.place} />
