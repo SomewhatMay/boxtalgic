@@ -147,5 +147,6 @@ export const fr: Record<DictKey, string> = {
   "dictation.denied": "Micro bloqué — vous pouvez toujours écrire.",
   "dictation.noSpeech": "Rien entendu — réessayez, ou écrivez.",
   "dictation.error": "La dictée s'est arrêtée — vous pouvez toujours écrire.",
+  "map.unavailable": "Carte indisponible — tapez simplement le lieu",
   // end survey-finish
 };

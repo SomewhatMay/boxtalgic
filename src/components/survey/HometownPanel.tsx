@@ -57,6 +57,7 @@ export function HometownPanel({ geo }: { geo: HometownGeo }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={caption}
+            dir="auto"
             className="tabular-nums whitespace-pre-wrap"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

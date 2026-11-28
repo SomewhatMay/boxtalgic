@@ -5,6 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./hometown-map.css";
 import { Map as MapLibre, Marker, setWorkerUrl } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 import type { LatLon, MapView } from "./useHometownGeo";
 
 // MapLibre v6 finds its worker relative to its own module URL, which a bundler breaks.
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export default function HometownMap({ pin, view, locating, onPick }: Props) {
+  const t = useT();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const marker = useRef<Marker | null>(null);
@@ -125,8 +127,8 @@ export default function HometownMap({ pin, view, locating, onPick }: Props) {
         <div ref={el} className="hm-map h-full w-full" />
       </div>
       {failed && (
-        <div className="label absolute inset-0 flex items-center justify-center bg-linen text-muted">
-          Map unavailable — just type it in
+        <div className="label absolute inset-0 flex items-center justify-center bg-linen px-6 text-center text-muted">
+          {t("map.unavailable")}
         </div>
       )}
     </>

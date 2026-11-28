@@ -120,7 +120,7 @@ const TOOLS = [
 function languageRule(locale: Locale) {
   if (locale === DEFAULT_LOCALE) return "Write warmly and specifically, in English.";
   const lang = getLocaleName(locale);
-  return `Write warmly and specifically. LANGUAGE: write every user-facing string in submit_box in ${lang}: summary; each recipe's title, story, ingredientsToBuy, equipment and steps; each spice's name, amount and why; each stamp's title and description; each candle's name, notes (top/heart/base) and description. Their answers may be in ${lang}; read them as they are. Keep ALL tool arguments in English (web_search query, find_places what/area, search_stamps country/subject) for better results, and keep place as "City, Country" in English.`;
+  return `Write warmly and specifically. LANGUAGE: write every user-facing string in submit_box in ${lang}: summary; each recipe's title, story, ingredientsToBuy, equipment and steps; each spice's name, amount and why; each stamp's title and description; each candle's name, notes (top/heart/base) and description. Their answers may be in ${lang}; read them as they are. Write ALL tool arguments in English, translating their words first but keeping proper names such as restaurant names as written (web_search query, find_places what/area, search_stamps country/subject; e.g. cathedral, not cathédrale), because English searches find far more, and keep place as "City, Country" in English.`;
 }
 
 function prompt(a: SurveyAnswers, locale: Locale) {
