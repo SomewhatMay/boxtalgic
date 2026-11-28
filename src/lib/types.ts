@@ -33,12 +33,16 @@ export type Candle = {
   description: string; // what it is meant to evoke
 };
 
+export type RecipeOption = { recipe: Recipe; spices: Spice[] }; // spices belong to their recipe
+
 export type Box = {
   place: string; // normalised, e.g. "Toronto, Canada"
   summary: string;
-  recipe: Recipe;
-  spices: Spice[];
+  recipe: Recipe; // currently selected
+  spices: Spice[]; // spices of the selected recipe
   stamps: Stamp[];
-  candle: Candle;
+  candle: Candle; // currently selected
+  recipeOptions?: RecipeOption[]; // AI, best first; [0] is the default
+  candleOptions?: Candle[]; // AI, best first; [0] is the default
   sources?: { title: string; url: string }[]; // grounding citations from research
 };

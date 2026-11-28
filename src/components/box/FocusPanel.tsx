@@ -1,7 +1,8 @@
 "use client";
 import { motion } from "framer-motion";
 import { useState, type ReactNode } from "react";
-import type { Box } from "@/lib/types";
+import { SCENTS } from "@/lib/scents";
+import type { Box, Candle } from "@/lib/types";
 import type { Item } from "./helpers";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -43,7 +44,76 @@ function StampImage({ src, alt }: { src?: string; alt: string }) {
   );
 }
 
-function Body({ box, item }: { box: Box; item: Item }) {
+// One selectable row: square marker, serif title, one-line meta. Editorial, no rounded corners.
+function Choice({ title, meta, selected, onSelect }: { title: string; meta: string; selected: boolean; onSelect: () => void }) {
+  return (
+    <li className="border-b border-rule">
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={selected}
+        className={`grid w-full grid-cols-[22px_1fr] items-baseline gap-3 py-3 pr-2 text-left transition-colors ${selected ? "" : "hover:bg-linen"}`}
+      >
+        <span aria-hidden className={`mt-[3px] block size-[11px] border border-ink ${selected ? "bg-ink" : ""}`} />
+        <span>
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="font-serif text-[22px] leading-tight">{title}</span>
+            {selected && <span className="label shrink-0 text-muted">Selected</span>}
+          </span>
+          {meta && <span className="mt-1 block text-[14px] leading-snug text-ink/70">{meta}</span>}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+function GroupLabel({ children }: { children: ReactNode }) {
+  return <li className="label border-b border-ink bg-paper pb-2 pt-5 text-muted first:pt-0">{children}</li>;
+}
+
+function RecipeChooser({ box, onChange }: { box: Box; onChange: (b: Box) => void }) {
+  const options = box.recipeOptions?.length ? box.recipeOptions : [{ recipe: box.recipe, spices: box.spices }];
+  if (options.length < 2) return null;
+  return (
+    <Section title="Choose your dish">
+      <ul className="border-t border-rule">
+        {options.map((o, i) => (
+          <Choice
+            key={i}
+            title={o.recipe.title}
+            meta={o.recipe.story}
+            selected={o.recipe.title === box.recipe.title}
+            onSelect={() => onChange({ ...box, recipe: o.recipe, spices: o.spices })}
+          />
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+const notesLine = (c: Candle) => [...c.notes.top, ...c.notes.heart, ...c.notes.base].slice(0, 4).join(" · ");
+
+function CandleChooser({ box, onChange }: { box: Box; onChange: (b: Box) => void }) {
+  const made = box.candleOptions?.length ? box.candleOptions : [box.candle];
+  const madeNames = new Set(made.map((c) => c.name));
+  const ours = SCENTS.filter((c) => !madeNames.has(c.name));
+  const row = (c: Candle, key: string) => (
+    <Choice key={key} title={c.name} meta={notesLine(c)} selected={c.name === box.candle.name} onSelect={() => onChange({ ...box, candle: c })} />
+  );
+  return (
+    <Section title="Choose a scent">
+      {/* Desktop: own scroll area. Mobile bottom sheet: the sheet itself scrolls (nested scroll is cramped on touch). */}
+      <ul className="border-y border-rule md:max-h-[42vh] md:overflow-y-auto md:overscroll-contain md:pr-1">
+        <GroupLabel>Made for you</GroupLabel>
+        {made.map((c, i) => row(c, `m${i}`))}
+        <GroupLabel>Our scents</GroupLabel>
+        {ours.map((c, i) => row(c, `o${i}`))}
+      </ul>
+    </Section>
+  );
+}
+
+function Body({ box, item, onChange }: { box: Box; item: Item; onChange: (b: Box) => void }) {
   switch (item.kind) {
     case "recipe": {
       const r = box.recipe;
@@ -51,6 +121,7 @@ function Body({ box, item }: { box: Box; item: Item }) {
         <>
           <h2 className="font-serif text-[44px] leading-[1.02]">{r.title}</h2>
           <p className="mt-5 font-serif text-[22px] italic leading-snug text-ink/80">{r.story}</p>
+          <RecipeChooser box={box} onChange={onChange} />
           <Section title="To buy before it arrives">
             <Rows items={r.ingredientsToBuy} />
           </Section>
@@ -124,6 +195,7 @@ function Body({ box, item }: { box: Box; item: Item }) {
               ))}
             </dl>
           </Section>
+          <CandleChooser box={box} onChange={onChange} />
           <p className="label mt-10 text-muted">Soy wax · cotton wick · ~40 hour burn</p>
         </>
       );
@@ -131,7 +203,21 @@ function Body({ box, item }: { box: Box; item: Item }) {
   }
 }
 
-export function FocusPanel({ box, item, index, total, onClose }: { box: Box; item: Item; index: number; total: number; onClose: () => void }) {
+export function FocusPanel({
+  box,
+  item,
+  index,
+  total,
+  onClose,
+  onChange,
+}: {
+  box: Box;
+  item: Item;
+  index: number;
+  total: number;
+  onClose: () => void;
+  onChange: (b: Box) => void; // swap recipe/candle; the caller persists it
+}) {
   return (
     <motion.aside
       key="panel"
@@ -161,7 +247,7 @@ export function FocusPanel({ box, item, index, total, onClose }: { box: Box; ite
           {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} — {item.label}
         </p>
         <div className="mt-8 pr-2">
-          <Body box={box} item={item} />
+          <Body box={box} item={item} onChange={onChange} />
         </div>
       </motion.div>
     </motion.aside>
