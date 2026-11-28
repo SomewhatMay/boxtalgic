@@ -113,7 +113,9 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; read
     vertexShader: `varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec2 v; uniform float power; void main(){float d=abs(v.y-.5)*2.; float core=exp(-d*26.); float haze=exp(-d*5.)*(1.-d); gl_FragColor=vec4(mix(vec3(1.,.32,.055),vec3(1.,.87,.58),core), power*(core+.64*haze));}`,
   }), []);
-  const spill = useRef<THREE.Group>(null);
+  const seamA = useRef<THREE.PointLight>(null);
+  const seamB = useRef<THREE.PointLight>(null);
+  const halo3d = useRef<THREE.Sprite>(null);
   const burst = useRef<THREE.SpriteMaterial>(null);
   const halo = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -228,18 +230,23 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; read
       const lift = opened ? 0 : 0.008 * pulse + (hover && ready ? 0.055 : 0);
       root.current.position.y = THREE.MathUtils.damp(root.current.position.y, lift, 7, dt);
       if (burst.current) burst.current.opacity = THREE.MathUtils.smoothstep(t, 0.13, 0.38) * (1 - THREE.MathUtils.smoothstep(t, 0.48, 1.22));
-      if (spill.current) spill.current.visible = t < 1.22;
+      if (halo3d.current) halo3d.current.visible = t < 1.22;
+      // Seam lights fade out by intensity, never by visibility: a change in light count
+      // would recompile every lit material mid-reveal.
+      const seam = (ready ? 1 : 0.37) * (1 - THREE.MathUtils.smoothstep(t, 0.3, 1.1));
+      if (seamA.current) seamA.current.intensity = 0.38 * seam;
+      if (seamB.current) seamB.current.intensity = 0.21 * seam;
       glow.uniforms.power.value = (ready ? 0.85 + 0.25 * pulse : 0.36) * (1 - THREE.MathUtils.smoothstep(t, 0.25, 1.05));
     }
   });
 
   return (
     <group ref={root} onClick={ready && !opened ? onOpen : undefined} onPointerOver={() => setHover(true)} onPointerOut={() => setHover(false)}>
-      <group ref={spill}>
+      <group>
         {/* Reflected seam light grazes the stock and reveals the silhouette. */}
-        <pointLight position={[-0.55, BOX_H + 0.19, BOX_D / 2 + 0.49]} intensity={ready ? 0.38 : 0.14} color="#ffab59" distance={3.6} />
-        <pointLight position={[BOX_W / 2 + 0.36, BOX_H + 0.11, 0.18]} intensity={ready ? 0.21 : 0.07} color="#ff9d4a" distance={2.8} />
-        <sprite position={[0, BOX_H + 0.28, 0]} scale={[5.8, 4, 1]} renderOrder={2}>
+        <pointLight ref={seamA} position={[-0.55, BOX_H + 0.19, BOX_D / 2 + 0.49]} intensity={0.14} color="#ffab59" distance={3.6} />
+        <pointLight ref={seamB} position={[BOX_W / 2 + 0.36, BOX_H + 0.11, 0.18]} intensity={0.07} color="#ff9d4a" distance={2.8} />
+        <sprite ref={halo3d} position={[0, BOX_H + 0.28, 0]} scale={[5.8, 4, 1]} renderOrder={2}>
           <spriteMaterial ref={burst} map={halo} opacity={0} transparent blending={THREE.AdditiveBlending} depthWrite={false} />
         </sprite>
       </group>

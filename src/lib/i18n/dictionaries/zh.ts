@@ -171,4 +171,7 @@ export const zh: Record<DictKey, string> = {
   "panel.choose.scentUpdated": "香氛已更新",
   "panel.choose.dishUpdated": "菜品已更新",
   "panel.choose.clear": "清除搜索",
+  // box-preload
+  "box.preparing": "正在准备你的盒子…",
+  "loader.ready": "你的盒子准备好了",
 };

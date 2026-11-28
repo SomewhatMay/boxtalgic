@@ -226,5 +226,8 @@ export function preloadArtefactAssets(box: Box = mockBox) {
   recipePrint(box.recipe, locale);
   candleLabel(box.candle, locale);
   box.spices.slice(0, 3).forEach(s => spiceLabel(s, locale));
-  return Promise.all(box.stamps.map((s) => stampPrint(s, locale).ready)).then(() => {});
+  const f = fonts();
+  // Lettered prints repaint once their faces load; wait for that so the first upload is final.
+  const faces = [`32px ${f.serif}`, `32px ${f.mono}`, `italic 48px ${f.serif}`].map((face) => document.fonts.load(face).catch(() => []));
+  return Promise.all([...faces, ...box.stamps.map((s) => stampPrint(s, locale).ready)]).then(() => {});
 }
