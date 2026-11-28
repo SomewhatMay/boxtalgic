@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } 
 import * as THREE from "three";
 import { ITEM_RISE_DUR, clamp01, easeOutCubic, lerp } from "./helpers";
 
+import { useRevealTime } from "./stage/RevealClock";
+
 const FOCUS_DIST = 4.2;
 
 /** World-space point in front of the camera, centred in the space the detail panel leaves free. */
@@ -39,6 +41,7 @@ type Props = {
 };
 
 export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, tilt, phase, focusedId, onSelect, labels, children }: Props) {
+  const time = useRevealTime();
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const readyRef = useRef(false);
@@ -58,11 +61,11 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
     };
   }, [hovered]);
 
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     const g = outer.current;
     const inn = inner.current;
     if (!g || !inn) return;
-    const t = state.clock.elapsedTime;
+    const t = time.current;
     const p = clamp01((t - delay) / ITEM_RISE_DUR);
     g.visible = p > 0;
     if (p >= 1 && !readyRef.current) {

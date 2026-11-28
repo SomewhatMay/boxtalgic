@@ -113,11 +113,4 @@ export function useCanvasTexture(
   return tex;
 }
 
-/** Commons original -> 500px thumbnail (much lighter). Falls back to the original on failure. */
-export function commonsThumb(url: string, width = 500): string | null {
-  const m = url.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f])\/([0-9a-f]{2})\/([^/]+)$/);
-  if (!m) return null;
-  const [, a, b, file] = m;
-  const suffix = /\.svg$/i.test(file) ? ".png" : "";
-  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${a}/${b}/${file}/${width}px-${file}${suffix}`;
-}
+export { commonsThumb } from "./stage/assets";
