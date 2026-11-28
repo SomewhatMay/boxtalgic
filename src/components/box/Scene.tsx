@@ -1,7 +1,7 @@
 "use client";
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef, type RefObject } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import type { Box } from "@/lib/types";
 import { Artefact } from "./Artefact";
@@ -59,7 +59,7 @@ function CameraRig({ focused }: { focused: boolean }) {
     cam.position.x = THREE.MathUtils.damp(cam.position.x, px, 2, dt);
     cam.position.y = THREE.MathUtils.damp(cam.position.y, baseY + py, 2, dt);
     cam.position.z = THREE.MathUtils.damp(cam.position.z, baseZ, 0.9, dt); // slow dolly-out on load
-    look.set(0, portrait ? 1.8 : 1.75, 0);
+    look.set(0, portrait ? 2.2 : 1.94, 0);
     cam.lookAt(look);
   });
   return null;
@@ -108,7 +108,7 @@ function useSlots(n: number) {
       for (let i = 0; i < n; i++) {
         const xn = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
         // gentle arch: centre items ride higher so they clear the open lid
-        slots.push(new THREE.Vector3((xn * span) / 2, 2.95 + 0.5 * (1 - xn * xn) + (i % 2 ? 0.12 : -0.04), 0.35 - 0.8 * xn * xn));
+        slots.push(new THREE.Vector3((xn * span) / 2, 3.04 + 0.82 * (1 - xn * xn) + (i % 2 ? 0.12 : -0.04), 0.35 - 0.8 * xn * xn));
       }
       return { slots, itemScale: span < 6 ? 0.85 : 1 };
     }
@@ -120,10 +120,31 @@ function useSlots(n: number) {
       const j = row === 0 ? i : i - top;
       const span = Math.min(4.2, vw * 0.6);
       const xn = count === 1 ? 0 : (j / (count - 1)) * 2 - 1;
-      slots.push(new THREE.Vector3((xn * span) / 2, row === 0 ? 4.35 : 2.95, 0.1));
+      slots.push(new THREE.Vector3((xn * span) / 2, row === 0 ? 5.1 : 3.55, 0.1));
     }
     return { slots, itemScale: 0.72 };
   }, [n, size]);
+}
+
+function RecipePiece({ box, kind }: { box: Box; kind: "recipe" | "spices" }) {
+  const [shown, setShown] = useState(box);
+  const group = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (!group.current) return;
+    const changing = shown.recipe !== box.recipe || shown.spices !== box.spices;
+    const target = changing ? 0 : 1;
+    const step = Math.min(dt, 0.06) / 0.21;
+    const current = group.current.scale.x;
+    const next = current + THREE.MathUtils.clamp(target - current, -step, step);
+    group.current.scale.setScalar(next);
+    group.current.rotation.y = (1 - next) * 0.48;
+    if (changing && next === 0) setShown(box);
+  });
+  return (
+    <group ref={group}>
+      {kind === "recipe" ? <RecipeCard recipe={shown.recipe} /> : <SpiceJars spices={shown.spices} />}
+    </group>
+  );
 }
 
 function Artefacts({ box, items, focusedId, onSelect, labels }: SceneProps) {
@@ -146,8 +167,7 @@ function Artefacts({ box, items, focusedId, onSelect, labels }: SceneProps) {
           onSelect={onSelect}
           labels={labels}
         >
-          {it.kind === "recipe" && <RecipeCard recipe={box.recipe} />}
-          {it.kind === "spices" && <SpiceJars spices={box.spices} />}
+          {(it.kind === "recipe" || it.kind === "spices") && <RecipePiece kind={it.kind} box={box} />}
           {it.kind === "stamp" && <StampCard stamp={box.stamps[it.stampIndex ?? 0]} />}
           {it.kind === "candle" && <CandleJar candle={box.candle} />}
         </Artefact>
