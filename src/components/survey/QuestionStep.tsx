@@ -114,9 +114,8 @@ export function QuestionStep({ question, index, total, value, onChange, onNext, 
             question.long ? "min-h-[140px]" : ""
           } ${dictation.listening ? "border-ink" : ""}`}
         />
-        <div className="mb-3">
-          <DictationButton dictation={dictation} />
-        </div>
+        {/* Same height as a one-line field (22/26px x 1.5 line height + 16px padding incl. the 1px rule), bottoms aligned. */}
+        <DictationButton dictation={dictation} />
       </div>
       {showDictation ? (
         <div className="min-h-[15px]">
