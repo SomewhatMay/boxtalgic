@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocale } from "@/components/i18n/I18nProvider";
 import * as THREE from "three";
 import type { Recipe, Stamp } from "@/lib/types";
 import { grainMap, recipePrint, stampPrint } from "./textures";
@@ -32,11 +33,12 @@ function cardGeometry() {
 }
 const laminate = cardGeometry();
 export function RecipeCard({ recipe }: { recipe: Recipe }) {
+  const { locale } = useLocale();
   return (
     <mesh geometry={laminate}>
       <meshPhysicalMaterial
         attach="material-0"
-        map={recipePrint(recipe)}
+        map={recipePrint(recipe, locale)}
         roughness={0.43}
         clearcoat={0.86}
         clearcoatRoughness={0.19}
@@ -99,7 +101,8 @@ function stampGeometry(aspect: number) {
   return g;
 }
 export function StampCard({ stamp }: { stamp: Stamp }) {
-  const asset = stampPrint(stamp);
+  const { locale } = useLocale();
+  const asset = stampPrint(stamp, locale);
   const [, refresh] = useState(0);
   useEffect(() => {
     let active = true;

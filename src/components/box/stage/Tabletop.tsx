@@ -2,7 +2,10 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-export function Tabletop({ focused }: { focused: boolean }) {
+import { useRevealTime } from "./RevealClock";
+
+export function Tabletop() {
+  const time = useRevealTime();
   const material = useRef<THREE.MeshBasicMaterial>(null);
   const texture = useMemo(() => {
     const c = document.createElement("canvas");
@@ -42,11 +45,12 @@ export function Tabletop({ focused }: { focused: boolean }) {
     return map;
   }, []);
   useEffect(() => () => texture.dispose(), [texture]);
-  useFrame((_, dt) => {
-    if (material.current) material.current.opacity = THREE.MathUtils.damp(material.current.opacity, focused ? 0 : 1, 5, dt);
+  useFrame(() => {
+    const lit = THREE.MathUtils.smoothstep(time.current, 0.14, 0.9);
+    material.current?.color.setScalar(lit);
   });
   return <mesh rotation-x={-Math.PI / 2} position-y={-0.012}>
     <planeGeometry args={[24, 24]} />
-    <meshBasicMaterial ref={material} map={texture} transparent depthWrite={false} />
+    <meshBasicMaterial ref={material} map={texture} color="black" />
   </mesh>;
 }

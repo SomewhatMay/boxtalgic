@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { useLocale } from "@/components/i18n/I18nProvider";
 import * as THREE from "three";
 import type { Spice } from "@/lib/types";
 import { turned } from "./geometry";
@@ -47,17 +48,28 @@ const stopper = turned(
 const filling = turned(
   [
     [0, 0.028],
-    [0.126, 0.028],
-    [0.144, 0.042],
-    [0.145, 0.241],
-    [0.141, 0.245],
-    [0.11, 0.248],
-    [0.072, 0.255],
-    [0.032, 0.26],
-    [0, 0.258],
+    [0.115, 0.028],
+    [0.131, 0.042],
+    [0.134, 0.066],
+    [0.134, 0.229],
+    [0.132, 0.238],
+    [0.115, 0.248],
+    [0.085, 0.257],
+    [0.064, 0.261],
+    [0.032, 0.265],
+    [0, 0.266],
   ],
   40,
 );
+// Offset the concentric surface rings with continuous noise so the seam stays closed.
+const surface = filling.attributes.position;
+for (let i = 0; i < surface.count; i++) {
+  const x = surface.getX(i), y = surface.getY(i), z = surface.getZ(i);
+  if (y < 0.238) continue;
+  const ripple = Math.sin(x * 170 + z * 61) * Math.cos(z * 127 - x * 48);
+  surface.setY(i, y + 0.0032 * ripple + 0.027 * x);
+}
+filling.computeVertexNormals();
 const grain = new THREE.IcosahedronGeometry(1, 0);
 const grainMat = new THREE.MeshStandardMaterial({ roughness: 0.92 });
 function pigment(name: string) {
@@ -77,7 +89,7 @@ function Grains({ color, elongated }: { color: string; elongated: boolean }) {
     for (let i = 0; i < mesh.count; i++) {
       const top = i < 180;
       const a = random() * Math.PI * 2;
-      const r = top ? 0.141 * Math.sqrt(random()) : 0.144;
+      const r = top ? 0.127 * Math.sqrt(random()) : 0.13;
       const size = 0.0048 + 0.0035 * random();
       obj.position.set(
         r * Math.cos(a),
@@ -102,6 +114,7 @@ const positions: [number, number, number][] = [
   [0, 0.065, -0.239],
 ];
 function Jar({ spice, index, single }: { spice: Spice; index: number; single: boolean }) {
+  const { locale } = useLocale();
   const color = pigment(spice.name);
   const whole =
     !/ground|powder/i.test(spice.name) &&
@@ -134,7 +147,7 @@ function Jar({ spice, index, single }: { spice: Spice; index: number; single: bo
       {whole && <Grains color={color} elongated={/cumin|fennel|sesame/i.test(spice.name)} />}
       <mesh position-y={0.168}>
         <cylinderGeometry args={[0.156, 0.156, 0.137, 32, 1, true, -1, 2]} />
-        <meshStandardMaterial map={spiceLabel(spice)} roughness={0.91} />
+        <meshStandardMaterial map={spiceLabel(spice, locale)} roughness={0.91} />
       </mesh>
     </group>
   );

@@ -51,7 +51,7 @@ export const zh: Record<DictKey, string> = {
   "loader.status.candle": "正在浇铸你的蜡烛…",
   "loader.status.folding": "正在折叠盒子…",
   "loader.status.recipe": "正在写你的食谱卡…",
-  "loader.postmark": "{place} · BOXTALGIC · 用心寄出 · ",
+  "loader.postmark": "{place} · BOXSTOLGIC · 用心寄出 · ",
   "loader.postmarkFallback": "家",
 
   "map.locating": "定位中…",
@@ -75,7 +75,7 @@ export const zh: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "食谱 · N° 01",
   "box.canvas.youllNeed": "你需要",
   "box.canvas.postage": "邮资",
-  "box.canvas.candle": "BOXTALGIC · 蜡烛",
+  "box.canvas.candle": "BOXSTOLGIC · 蜡烛",
   "box.canvas.home": "一个家的盒子 · {place}",
   "box.canvas.handle": "轻拿轻放 · 装满回忆",
   "box.canvas.thisSideUp": "此面朝上 ↑",
@@ -150,4 +150,25 @@ export const zh: Record<DictKey, string> = {
   "dictation.unavailable": "此浏览器不支持语音输入——请使用 Chrome 或 Edge，或直接打字。",
   "map.unavailable": "地图暂不可用——直接输入地点即可",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "选择菜品",
+  "box.opening": "正在打开你的盒子",
+  "box.canvas.soy": "BOXSTOLGIC / 大豆蜡",
+  "box.canvas.pantry": "BOXSTOLGIC / 香料柜",
+  // box-scene
+  "box.tapToOpen": "轻触打开",
+  // box-panel
+  "panel.choose.scent": "换一种香氛",
+  "panel.choose.dish": "换一道菜",
+  "panel.choose.scentSearchLabel": "搜索香氛",
+  "panel.choose.dishSearchLabel": "搜索菜品",
+  "panel.choose.scentPlaceholder": "搜索香氛 — 例如 茉莉、雨、雪松",
+  "panel.choose.dishPlaceholder": "搜索菜品 — 例如 包子、肉汁、红椒粉",
+  "panel.choose.recommended": "为你推荐",
+  "panel.choose.ourScents": "我们的香氛",
+  "panel.choose.noScents": "没有匹配的香氛",
+  "panel.choose.noDishes": "没有匹配的菜品",
+  "panel.choose.scentUpdated": "香氛已更新",
+  "panel.choose.dishUpdated": "菜品已更新",
+  "panel.choose.clear": "清除搜索",
 };

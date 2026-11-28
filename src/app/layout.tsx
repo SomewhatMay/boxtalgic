@@ -26,7 +26,7 @@ const notoSerifSC = Noto_Serif_SC({ variable: "--font-noto-serif-sc", weight: "4
 const notoSansSC = Noto_Sans_SC({ variable: "--font-noto-sans-sc", weight: ["400"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: "boxtalgic",
+  title: "Boxstolgic",
   description: "A box of home, built from your memories.",
   icons: { icon: "/icon.svg" },
 };

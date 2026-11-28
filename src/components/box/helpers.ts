@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import type { TFn } from "@/lib/i18n/translate";
 import type { Box } from "@/lib/types";
 
 // ---------- timeline / easing ----------
@@ -10,11 +11,11 @@ export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOutBack = (t: number, s = 1.3) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
 
-// Scene timeline (seconds since the Canvas mounted).
-export const LID_WIGGLE_AT = 0.45;
-export const LID_OPEN_AT = 0.95;
-export const LID_OPEN_DUR = 1.35;
-export const FIRST_ITEM_AT = 1.75;
+// Scene timeline (seconds since opening).
+export const LID_WIGGLE_AT = 0;
+export const LID_OPEN_AT = 0.12;
+export const LID_OPEN_DUR = 0.94;
+export const FIRST_ITEM_AT = 0.86;
 export const ITEM_STAGGER = 0.32;
 export const ITEM_RISE_DUR = 1.25;
 export const revealDoneAt = (n: number) => FIRST_ITEM_AT + (n - 1) * ITEM_STAGGER + ITEM_RISE_DUR;
@@ -23,14 +24,14 @@ export const revealDoneAt = (n: number) => FIRST_ITEM_AT + (n - 1) * ITEM_STAGGE
 export type ArtefactKind = "recipe" | "spices" | "stamp" | "candle";
 export type Item = { id: string; kind: ArtefactKind; label: string; stampIndex?: number };
 
-export function buildItems(box: Box): Item[] {
-  const items: Item[] = [{ id: "recipe", kind: "recipe", label: "Recipe" }];
-  if (box.spices?.length) items.push({ id: "spices", kind: "spices", label: "Spices" });
+export function buildItems(box: Box, t: TFn): Item[] {
+  const items: Item[] = [{ id: "recipe", kind: "recipe", label: t("box.item.recipe") }];
+  if (box.spices?.length) items.push({ id: "spices", kind: "spices", label: t("box.item.spices") });
   const stamps = box.stamps ?? [];
   stamps.forEach((_, i) =>
-    items.push({ id: `stamp-${i}`, kind: "stamp", label: stamps.length > 1 ? `Stamp ${String(i + 1).padStart(2, "0")}` : "Stamp", stampIndex: i }),
+    items.push({ id: `stamp-${i}`, kind: "stamp", label: stamps.length > 1 ? t("box.item.stampN", { n: String(i + 1).padStart(2, "0") }) : t("box.item.stamp"), stampIndex: i }),
   );
-  items.push({ id: "candle", kind: "candle", label: "Candle" });
+  items.push({ id: "candle", kind: "candle", label: t("box.item.candle") });
   return items;
 }
 
@@ -42,9 +43,9 @@ function family(varName: string, fallback: string) {
 }
 export function fonts() {
   return {
-    serif: family("--font-instrument-serif", "Georgia, serif"),
-    mono: family("--font-courier-prime", "'Courier New', monospace"),
-    sans: family("--font-montserrat", "system-ui, sans-serif"),
+    serif: family("--font-instrument-serif", family("--font-noto-naskh-arabic", family("--font-noto-serif-sc", "Georgia, serif"))),
+    mono: family("--font-courier-prime", family("--font-noto-naskh-arabic", family("--font-noto-sans-sc", "'Courier New', monospace"))),
+    sans: family("--font-montserrat", family("--font-noto-naskh-arabic", family("--font-noto-sans-sc", "system-ui, sans-serif"))),
   };
 }
 export type Fonts = ReturnType<typeof fonts>;
