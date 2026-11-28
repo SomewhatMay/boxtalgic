@@ -139,4 +139,6 @@ export const ur: Record<DictKey, string> = {
   "box.opening": "آپ کا ڈبہ کھل رہا ہے",
   "box.canvas.soy": "BOXTALGIC / سویا موم",
   "box.canvas.pantry": "BOXTALGIC / مصالحہ گھر",
+  // box-scene
+  "box.tapToOpen": "کھولنے کے لیے تھپتھپائیں",
 };

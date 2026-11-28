@@ -23,36 +23,48 @@ export default function BoxReveal() {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [run, setRun] = useState(0); // bump to replay the opening
   const [revealed, setRevealed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const open = useCallback(() => { if (ready) setOpened(true); }, [ready]);
   const labels = useRef<HTMLDivElement>(null);
 
   const focusedIndex = items.findIndex((i) => i.id === focusedId);
   const focused = focusedIndex >= 0 ? items[focusedIndex] : null;
   const clear = useCallback(() => setFocusedId(null), []);
 
-  useEffect(() => {
-    setRevealed(false);
-  }, [run]);
+
   const onDone = useCallback(() => setRevealed(true), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!opened && (e.key === "Enter" || e.key === " ") && (e.target === document.body || e.target === document.documentElement)) {
+        e.preventDefault();
+        open();
+      }
       if (e.key === "Escape") setFocusedId(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [opened, open]);
 
   const dark = focused !== null;
-  const tone = `transition-colors duration-700 ${dark ? "text-paper" : "text-ink"}`;
+  const tone = `transition-colors duration-700 ${dark ? "text-ink/70" : "text-ink"}`;
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-linen font-sans">
+    <main className="fixed inset-0 overflow-hidden bg-black font-sans">
       <div className="absolute inset-0">
-        <Scene key={run} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
+        <Scene key={run} ready={ready} opened={opened} onReady={onReady} onOpen={open} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
       </div>
 
       <div ref={labels} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
 
+      {!opened && <button type="button" onClick={open} disabled={!ready}
+        className={`label absolute left-1/2 top-[76%] z-20 -translate-x-1/2 cursor-pointer whitespace-nowrap px-5 py-3 text-[#efcc98] transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+        {t("box.tapToOpen")}
+      </button>}
+
+      {opened && <>
       {/* header */}
       <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-start gap-2 px-8 pt-7 sm:flex-row sm:justify-between ${tone}`}>
         <Link href="/" className="pointer-events-auto font-serif text-[30px] leading-none">
@@ -83,9 +95,12 @@ export default function BoxReveal() {
           <button
             onClick={() => {
               setFocusedId(null);
+              setReady(false);
+              setOpened(false);
+              setRevealed(false);
               setRun((r) => r + 1);
             }}
-            className={`label pointer-events-auto hidden text-muted underline-offset-4 sm:inline hover:text-ink hover:underline ${dark ? "pointer-events-none" : ""}`}
+            className={`label pointer-events-auto text-muted underline-offset-4 hover:text-ink hover:underline ${dark ? "pointer-events-none" : ""}`}
           >
             {t("box.replay")}
           </button>
@@ -108,6 +123,7 @@ export default function BoxReveal() {
         )}
       </AnimatePresence>
 
+      </>}
       {/* focus detail */}
       <AnimatePresence>
         {focused && <FocusPanel box={box} item={focused} index={focusedIndex} total={items.length} onClose={clear} onChange={changeBox} />}

@@ -138,4 +138,6 @@ export const zh: Record<DictKey, string> = {
   "box.opening": "正在打开你的盒子",
   "box.canvas.soy": "BOXTALGIC / 大豆蜡",
   "box.canvas.pantry": "BOXTALGIC / 香料柜",
+  // box-scene
+  "box.tapToOpen": "轻触打开",
 };

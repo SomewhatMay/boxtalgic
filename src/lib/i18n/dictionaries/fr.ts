@@ -138,4 +138,6 @@ export const fr: Record<DictKey, string> = {
   "box.opening": "Ouverture de votre boîte",
   "box.canvas.soy": "BOXTALGIC / CIRE DE SOJA",
   "box.canvas.pantry": "BOXTALGIC / ÉPICERIE",
+  // box-scene
+  "box.tapToOpen": "Touchez pour ouvrir",
 };

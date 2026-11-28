@@ -1,7 +1,9 @@
 "use client";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { useCursor } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { LID_OPEN_AT, LID_OPEN_DUR, LID_WIGGLE_AT, clamp01, easeOutBack, useCanvasTexture, wrap } from "./helpers";
 
@@ -10,43 +12,80 @@ import { useRevealTime } from "./stage/RevealClock";
 export const BOX_W = 2.6;
 export const BOX_H = 1.05;
 export const BOX_D = 1.8;
-const T = 0.05; // wall thickness
+const T = 0.065; // wall thickness
 const LIP = T + 0.006; // lid overhang (skirt sits outside the walls)
-const SKIRT = 0.2;
+const SKIRT = 0.15;
 const LW = BOX_W + LIP * 2;
 const LD = BOX_D + LIP * 2;
 const OPEN_ANGLE = -1.92; // radians, lid leans back past vertical
+
+function Board({ args }: { args: [number, number, number] }) {
+  const [w, h, d] = args;
+  const geometry = useMemo(() => new RoundedBoxGeometry(w, h, d, 2, 0.014), [w, h, d]);
+  return <primitive attach="geometry" object={geometry} />;
+}
+
+function tissue() {
+  const sheet = new THREE.PlaneGeometry(2.31, 1.45, 27, 17);
+  const p = sheet.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i);
+    const fold = Math.abs(Math.sin(6 * x + 2 * y + Math.sin(y * 3)));
+    p.setZ(i, 0.13 * fold + 0.025 * Math.sin(12 * y - x * 3));
+  }
+  sheet.computeVertexNormals();
+  return sheet;
+}
+const foldedSheet = tissue();
 
 function useCardboard() {
   return useMemo(() => {
     const c = document.createElement("canvas");
     c.width = c.height = 256;
     const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#d6c3a6";
+    ctx.fillStyle = "#c29a70";
     ctx.fillRect(0, 0, 256, 256);
     // fibre speckle
-    for (let i = 0; i < 2600; i++) {
+    for (let i = 0; i < 6700; i++) {
       const x = Math.random() * 256;
       const y = Math.random() * 256;
       const d = Math.random();
-      ctx.fillStyle = d > 0.5 ? `rgba(120,100,70,${0.05 + Math.random() * 0.06})` : `rgba(255,255,255,${0.08 + Math.random() * 0.1})`;
-      ctx.fillRect(x, y, 1 + Math.random() * 2.5, 1);
+      ctx.fillStyle = d > 0.5 ? `rgba(120,100,70,${0.08 + Math.random() * 0.12})` : `rgba(255,255,255,${0.08 + Math.random() * 0.1})`;
+      ctx.fillRect(x, y, 1 + Math.random() * 5.5, 1);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(2, 2);
-    const outer = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, metalness: 0 });
+    const outer = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.003, roughness: 0.9, metalness: 0 });
     const inner = new THREE.MeshStandardMaterial({ map: tex, color: "#ded5c6", roughness: 0.95 });
-    return { outer, inner };
+    const edge = document.createElement("canvas");
+    edge.width = 512; edge.height = 24;
+    const ink = edge.getContext("2d")!;
+    ink.fillStyle = "#c7a375"; ink.fillRect(0, 0, 512, 24);
+    ink.strokeStyle = "#8e6746"; ink.lineWidth = 2;
+    ink.beginPath();
+    for (let x = 0; x < 512; x++) ink.lineTo(x, 12 + 7 * Math.sin(x * Math.PI / 5));
+    ink.stroke();
+    const flute = new THREE.CanvasTexture(edge);
+    flute.colorSpace = THREE.SRGBColorSpace;
+    return { outer, inner, flute };
   }, []);
 }
 
-export function BoxModel({ place, focused }: { place: string; focused: boolean }) {
+export function BoxModel({ place, ready, opened, onOpen }: { place: string; focused: boolean; ready: boolean; opened: boolean; onOpen: () => void }) {
   const time = useRevealTime();
   const root = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
-  const { outer, inner } = useCardboard();
+  const [hover, setHover] = useState(false);
+  useCursor(hover && ready && !opened);
+  const glow = useMemo(() => new THREE.ShaderMaterial({
+    uniforms: { power: { value: 0.2 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 v; uniform float power; void main(){float d=abs(v.y-.5)*2.; float core=exp(-d*47.); float haze=exp(-d*5.)*(1.-d); gl_FragColor=vec4(mix(vec3(1.,.32,.055),vec3(1.,.87,.58),core), power*(core+.50*haze));}`,
+  }), []);
+  const { outer, inner, flute } = useCardboard();
   const t = useT();
   const { locale } = useLocale();
   const placeUpper = place.toUpperCase();
@@ -103,7 +142,7 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
     `${locale}:${placeUpper}`,
   );
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     const t = time.current;
     if (lid.current) {
       let a = 0;
@@ -116,50 +155,42 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
       lid.current.rotation.x = a;
     }
     if (root.current) {
-      const g = root.current;
-      // in focus mode the box sinks back into the dark
-      const ty = focused ? -12 : 0;
-      const tz = focused ? -2.2 : 0;
-      const ts = focused ? 0.8 : 1;
-      g.position.y = THREE.MathUtils.damp(g.position.y, ty, 3, dt);
-      g.position.z = THREE.MathUtils.damp(g.position.z, tz, 3, dt);
-      const s = THREE.MathUtils.damp(g.scale.x, ts, 3, dt);
-      g.scale.setScalar(s);
-      g.visible = !focused || g.position.y > -7;
+      const pulse = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 1.8);
+      const lift = opened ? 0 : 0.008 * pulse + (hover && ready ? 0.055 : 0);
+      root.current.position.y = THREE.MathUtils.damp(root.current.position.y, lift, 7, dt);
+      glow.uniforms.power.value = (ready ? 0.85 + 0.25 * pulse : 0.36) * (1 - THREE.MathUtils.smoothstep(t, 0.25, 1.05));
     }
   });
 
   return (
-    <group ref={root}>
+    <group ref={root} onClick={ready && !opened ? onOpen : undefined} onPointerOver={() => setHover(true)} onPointerOut={() => setHover(false)}>
       {/* base */}
       <mesh position={[0, T / 2, 0]} material={outer}>
-        <boxGeometry args={[BOX_W, T, BOX_D]} />
+        <Board args={[BOX_W, T, BOX_D]} />
       </mesh>
       <mesh position={[0, T + 0.001, 0]} rotation-x={-Math.PI / 2} material={inner}>
         <planeGeometry args={[BOX_W - 2 * T, BOX_D - 2 * T]} />
       </mesh>
       {/* front / back */}
       <mesh position={[0, BOX_H / 2, BOX_D / 2 - T / 2]} material={outer}>
-        <boxGeometry args={[BOX_W, BOX_H, T]} />
+        <Board args={[BOX_W, BOX_H, T]} />
       </mesh>
       <mesh position={[0, BOX_H / 2, -BOX_D / 2 + T / 2]} material={outer}>
-        <boxGeometry args={[BOX_W, BOX_H, T]} />
+        <Board args={[BOX_W, BOX_H, T]} />
       </mesh>
       {/* sides */}
       <mesh position={[BOX_W / 2 - T / 2, BOX_H / 2, 0]} material={outer}>
-        <boxGeometry args={[T, BOX_H, BOX_D - 2 * T]} />
+        <Board args={[T, BOX_H, BOX_D - 2 * T]} />
       </mesh>
       <mesh position={[-BOX_W / 2 + T / 2, BOX_H / 2, 0]} material={outer}>
-        <boxGeometry args={[T, BOX_H, BOX_D - 2 * T]} />
+        <Board args={[T, BOX_H, BOX_D - 2 * T]} />
       </mesh>
-      {/* The folded edges of the tissue peek through as the lid lifts. */}
-      <mesh position={[-0.12, 0.78, -0.02]} rotation={[-1.34, 0.06, -0.06]}>
-        <planeGeometry args={[2.2, 1.15]} />
-        <meshStandardMaterial color="#fff4df" roughness={1} side={THREE.DoubleSide} />
+      <mesh position={[0, BOX_H + 0.001, BOX_D / 2 - T / 2]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[BOX_W - T / 2, T * 0.78]} />
+        <meshStandardMaterial map={flute} roughness={1} />
       </mesh>
-      <mesh position={[0.08, 0.77, 0.17]} rotation={[-1.88, 0.09, 0.08]}>
-        <planeGeometry args={[2.16, 0.99]} />
-        <meshStandardMaterial color="#eee0cb" roughness={1} side={THREE.DoubleSide} />
+      <mesh geometry={foldedSheet} position={[0, 0.81, 0.02]} rotation={[-1.53, 0.025, -0.045]}>
+        <meshStandardMaterial color="#f9efdc" roughness={1} side={THREE.DoubleSide} />
       </mesh>
       {/* front print, sits below the lid skirt */}
       <mesh position={[0, (BOX_H - SKIRT) / 2, BOX_D / 2 + 0.002]}>
@@ -171,7 +202,7 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
       <group ref={lid} position={[0, BOX_H, -BOX_D / 2 - LIP]}>
         <group>
           <mesh position={[0, T / 2, LD / 2]} material={outer}>
-            <boxGeometry args={[LW, T, LD]} />
+            <Board args={[LW, T, LD]} />
           </mesh>
           <mesh position={[0, T + 0.002, LD / 2]} rotation-x={-Math.PI / 2}>
             <planeGeometry args={[LW * 0.86, LW * 0.86 * (720 / 1024)]} />
@@ -181,15 +212,23 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
             <planeGeometry args={[LW * 0.8, LW * 0.8 * (720 / 1024)]} />
             <meshStandardMaterial map={underside} transparent roughness={0.9} depthWrite={false} />
           </mesh>
+          <group position-y={T - SKIRT}>
+            <mesh position={[0, 0, LD + 0.002]} material={glow}>
+              <planeGeometry args={[LW - 0.018, 0.27]} />
+            </mesh>
+            {[-1, 1].map(sign => <mesh key={sign} position={[sign * (LW / 2 + 0.002), 0, LD / 2]} rotation-y={sign * Math.PI / 2} material={glow}>
+              <planeGeometry args={[LD, 0.27]} />
+            </mesh>)}
+          </group>
           {/* skirts (front + sides; back is the hinge) */}
           <mesh position={[0, T - SKIRT / 2, LD - T / 2]} material={outer}>
-            <boxGeometry args={[LW, SKIRT, T]} />
+            <Board args={[LW, SKIRT, T]} />
           </mesh>
           <mesh position={[LW / 2 - T / 2, T - SKIRT / 2, LD / 2]} material={outer}>
-            <boxGeometry args={[T, SKIRT, LD - 2 * T]} />
+            <Board args={[T, SKIRT, LD - 2 * T]} />
           </mesh>
           <mesh position={[-LW / 2 + T / 2, T - SKIRT / 2, LD / 2]} material={outer}>
-            <boxGeometry args={[T, SKIRT, LD - 2 * T]} />
+            <Board args={[T, SKIRT, LD - 2 * T]} />
           </mesh>
         </group>
       </group>

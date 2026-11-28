@@ -8,7 +8,7 @@ import { ITEM_RISE_DUR, clamp01, easeOutCubic, lerp } from "./helpers";
 
 import { useRevealTime } from "./stage/RevealClock";
 
-const FOCUS_DIST = 4.2;
+export const FOCUS_DIST = 4.2;
 
 /** World-space point in front of the camera, centred in the space the detail panel leaves free. */
 function focusPoint(camera: THREE.Camera, size: { width: number; height: number }, rtl: boolean, out: THREE.Vector3) {
@@ -82,9 +82,8 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
     if (isFocused) {
       s = focusScale * focusPoint(camera, size, dir === "rtl", target);
     } else if (dimmed) {
-      target.set(slot.x * 1.45, slot.y - 0.2 + bob, slot.z - 2.6);
-      s = 0;
-      g.visible = g.scale.x > 0.015;
+      target.set(slot.x * 1.08, slot.y - 0.12 + bob, slot.z - 1.25);
+      s = scale * 0.92;
     } else {
       // rise out of the box on an arc, overshoot a touch, then settle and bob
       target.set(
@@ -125,7 +124,7 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
 
   const over = (ev: ThreeEvent<PointerEvent>) => {
     ev.stopPropagation();
-    if (readyRef.current && !isFocused) setHovered(true);
+    if (readyRef.current && !focusedId) setHovered(true);
   };
   const out = () => setHovered(false);
   const click = (ev: ThreeEvent<MouseEvent>) => {

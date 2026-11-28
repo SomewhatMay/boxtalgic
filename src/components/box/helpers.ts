@@ -11,11 +11,11 @@ export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOutBack = (t: number, s = 1.3) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
 
-// Scene timeline (seconds since the Canvas mounted).
-export const LID_WIGGLE_AT = 0.45;
-export const LID_OPEN_AT = 0.95;
-export const LID_OPEN_DUR = 1.35;
-export const FIRST_ITEM_AT = 1.75;
+// Scene timeline (seconds since opening).
+export const LID_WIGGLE_AT = 0;
+export const LID_OPEN_AT = 0.12;
+export const LID_OPEN_DUR = 0.94;
+export const FIRST_ITEM_AT = 0.86;
 export const ITEM_STAGGER = 0.32;
 export const ITEM_RISE_DUR = 1.25;
 export const revealDoneAt = (n: number) => FIRST_ITEM_AT + (n - 1) * ITEM_STAGGER + ITEM_RISE_DUR;

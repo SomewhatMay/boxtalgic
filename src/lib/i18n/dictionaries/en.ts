@@ -149,6 +149,8 @@ export const en = {
   "box.opening": "Opening your box",
   "box.canvas.soy": "BOXTALGIC / SOY WAX",
   "box.canvas.pantry": "BOXTALGIC / PANTRY",
+  // box-scene
+  "box.tapToOpen": "Tap to open",
 };
 
 export type DictKey = keyof typeof en;

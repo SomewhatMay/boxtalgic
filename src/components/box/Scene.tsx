@@ -8,11 +8,12 @@ import { Artefact } from "./Artefact";
 import { CandleJar, RecipeCard, SpiceJars, StampCard } from "./Artefacts";
 import { BoxModel } from "./BoxModel";
 import { RevealClock, useRevealTime } from "./stage/RevealClock";
+import { FocusLens } from "./stage/FocusLens";
 import { Tabletop } from "./stage/Tabletop";
 import { revealDoneAt, FIRST_ITEM_AT, ITEM_STAGGER, type ArtefactKind, type Item } from "./helpers";
 
 const LINEN = new THREE.Color("#f6f5f2");
-const INK = new THREE.Color("#111111");
+const FLASH = new THREE.Color("#fff2cc");
 
 const FOCUS_SCALE: Record<ArtefactKind, number> = { recipe: 1.28, spices: 1.75, stamp: 1.42, candle: 1.45 };
 const LABEL_Y: Record<ArtefactKind, number> = { recipe: -0.95, spices: -0.5, stamp: -0.78, candle: -0.55 };
@@ -52,39 +53,43 @@ function CameraRig({ focused }: { focused: boolean }) {
     const cam = state.camera;
     const portrait = isPortrait(size);
     const dolly = Math.exp(-time.current * 0.8);
-    const baseZ = portrait ? 15 - dolly : 9.2 - dolly * 0.9;
+    const baseZ = portrait ? 15 - 6 * dolly : 9.2 - 2.3 * dolly;
     const baseY = portrait ? 3.4 : 2.9;
     const px = focused ? 0 : 0.65 + dolly * 0.55 + state.pointer.x * 0.35;
     const py = focused ? 0 : state.pointer.y * 0.18;
     cam.position.x = THREE.MathUtils.damp(cam.position.x, px, 2, dt);
     cam.position.y = THREE.MathUtils.damp(cam.position.y, baseY + py, 2, dt);
     cam.position.z = THREE.MathUtils.damp(cam.position.z, baseZ, 0.9, dt); // slow dolly-out on load
-    look.set(0, portrait ? 2.2 : 1.94, 0);
+    look.set(0, THREE.MathUtils.lerp(portrait ? 2.2 : 1.94, 0.66, dolly), 0);
     cam.lookAt(look);
   });
   return null;
 }
 
-function Atmosphere({ focused }: { focused: boolean }) {
+function Atmosphere() {
   const bg = useRef<THREE.Color>(null);
   const ambient = useRef<THREE.AmbientLight>(null);
   const key = useRef<THREE.DirectionalLight>(null);
-  const scene = useThree((s) => s.scene);
-  useFrame((_, dt) => {
-    const k = 1 - Math.exp(-3.2 * dt);
-    if (bg.current) bg.current.lerp(focused ? INK : LINEN, k);
+  const rim = useRef<THREE.DirectionalLight>(null);
+  const time = useRevealTime();
+  useFrame(({ scene }) => {
+    const t = time.current;
+    const lit = THREE.MathUtils.smoothstep(t, 0.12, 0.84);
+    const flash = lit * Math.exp(-Math.max(0, t - 0.5) * 3);
+    bg.current?.copy(LINEN).multiplyScalar(lit).lerp(FLASH, flash);
     if (bg.current && scene.fog instanceof THREE.Fog) scene.fog.color.copy(bg.current);
-    if (ambient.current) ambient.current.intensity = THREE.MathUtils.lerp(ambient.current.intensity, focused ? 0.3 : 0.7, k);
-    if (key.current) key.current.intensity = THREE.MathUtils.lerp(key.current.intensity, focused ? 2.2 : 1.6, k);
-    scene.environmentIntensity = THREE.MathUtils.lerp(scene.environmentIntensity, focused ? 0.55 : 1, k);
+    if (ambient.current) ambient.current.intensity = 0.7 * lit;
+    if (key.current) key.current.intensity = 1.6 * lit + 3.2 * flash;
+    if (rim.current) rim.current.intensity = 1.6 * lit;
+    scene.environmentIntensity = lit;
   });
   return (
     <>
-      <color ref={bg} attach="background" args={["#f6f5f2"]} />
+      <color ref={bg} attach="background" args={["#000000"]} />
       <fog attach="fog" args={["#f6f5f2", 10, 22]} />
       <ambientLight ref={ambient} intensity={0.7} />
       <directionalLight ref={key} color="#fff0d9" position={[-3.5, 6, 5]} intensity={1.6} />
-      <directionalLight color="#fff3dc" position={[4, 3, -4]} intensity={1.6} />
+      <directionalLight ref={rim} color="#fff3dc" position={[4, 3, -4]} intensity={1.6} />
       <Environment resolution={64} frames={1}>
         <Lightformer form="rect" intensity={2.2} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
         <Lightformer form="rect" intensity={1.2} position={[-6, 2, 3]} rotation-y={Math.PI / 2} scale={[6, 4, 1]} />
@@ -184,7 +189,7 @@ type SceneProps = {
   onSelect: (id: string) => void;
 };
 
-export default function Scene(props: SceneProps & { onClear: () => void; onDone: () => void }) {
+export default function Scene(props: SceneProps & { onClear: () => void; onDone: () => void; onOpen: () => void; onReady: () => void; ready: boolean; opened: boolean }) {
   const focused = props.focusedId !== null;
   return (
     <Canvas
@@ -197,13 +202,14 @@ export default function Scene(props: SceneProps & { onClear: () => void; onDone:
       }}
       onPointerMissed={props.onClear}
     >
-      <RevealClock box={props.box} duration={revealDoneAt(props.items.length)} onDone={props.onDone}>
+      <RevealClock opened={props.opened} onReady={props.onReady} box={props.box} duration={revealDoneAt(props.items.length)} onDone={props.onDone}>
         <AdaptiveResolution />
-        <Atmosphere focused={focused} />
+        <Atmosphere />
         <CameraRig focused={focused} />
-        <BoxModel place={props.box.place} focused={focused} />
+        <BoxModel ready={props.ready} opened={props.opened} onOpen={props.onOpen} place={props.box.place} focused={focused} />
         <Artefacts box={props.box} items={props.items} focusedId={props.focusedId} onSelect={props.onSelect} labels={props.labels} />
-        <Tabletop focused={focused} />
+        <Tabletop />
+        <FocusLens focused={focused} />
       </RevealClock>
     </Canvas>
   );
