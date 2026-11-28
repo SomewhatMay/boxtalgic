@@ -1,0 +1,43 @@
+// Shared contract between the survey, the /api/design-box route, and the box reveal.
+// Change it in one PR and tell the team; everything else codes against it.
+
+export type SurveyAnswers = {
+  hometown: string; // Where are you from?
+  feeling: string; // What do you feel when you think of this place?
+  foods: string; // What kinds of food did you eat back there?
+  restaurants: string; // Any favourite restaurants?
+  memory: string; // A memory: what you see, hear, smell
+};
+
+export type Recipe = {
+  title: string;
+  story: string; // why this dish, tied to their answers
+  ingredientsToBuy: string[]; // fresh items they buy themselves (shared before delivery)
+  equipment: string[];
+  steps: string[];
+};
+
+export type Spice = { name: string; amount: string; why: string };
+
+export type Stamp = {
+  kind: "landmark" | "memory"; // landmark = real place (CN Tower), memory = AI-generated from their scene
+  title: string;
+  description: string;
+  imageUrl?: string;
+};
+
+export type Candle = {
+  name: string;
+  notes: { top: string[]; heart: string[]; base: string[] };
+  description: string; // what it is meant to evoke
+};
+
+export type Box = {
+  place: string; // normalised, e.g. "Toronto, Canada"
+  summary: string;
+  recipe: Recipe;
+  spices: Spice[];
+  stamps: Stamp[];
+  candle: Candle;
+  sources?: { title: string; url: string }[]; // grounding citations from research
+};
