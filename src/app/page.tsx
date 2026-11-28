@@ -1,16 +1,22 @@
-import Link from "next/link";
+import { ClosingCTA } from "@/components/home/ClosingCTA";
+import { FilmReel } from "@/components/home/film-reel/FilmReel";
+import { Hero } from "@/components/home/Hero";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
-// Homepage — owned by the homepage team. Replace freely.
+// Figma "Homepage" (28:9), with "How it works" replaced by the film reel (44:95).
 export default function Home() {
   return (
-    <main className="min-h-screen grid place-items-center p-8">
-      <div className="text-center space-y-6">
-        <h1 className="text-5xl font-semibold">boxtalgic</h1>
-        <p className="opacity-70">A box of home, built from your memories.</p>
-        <Link href="/survey" className="inline-block rounded-full bg-teal-600 px-6 py-3 text-white">
-          Start your box
-        </Link>
+    <>
+      <SiteHeader />
+      <main className="flex flex-col gap-40">
+        <Hero />
+        <FilmReel />
+        <ClosingCTA />
+      </main>
+      <div className="mt-40">
+        <SiteFooter />
       </div>
-    </main>
+    </>
   );
 }

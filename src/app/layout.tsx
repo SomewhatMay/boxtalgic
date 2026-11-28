@@ -33,10 +33,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" dir="ltr">
-      <body
-        className={`${serif.variable} ${mono.variable} ${sans.variable} ${naskh.variable} ${notoSerifSC.variable} ${notoSansSC.variable} antialiased`}
-      >
+    // Font vars on <html> so the theme --font-* tokens resolve everywhere (teammates fix), plus i18n fallbacks.
+    <html
+      lang="en"
+      dir="ltr"
+      className={`${serif.variable} ${mono.variable} ${sans.variable} ${naskh.variable} ${notoSerifSC.variable} ${notoSansSC.variable}`}
+    >
+      <body className="antialiased">
         <I18nProvider>
           {children}
           <LanguagePicker />
