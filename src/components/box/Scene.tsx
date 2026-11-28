@@ -45,6 +45,12 @@ function isPortrait(size: { width: number; height: number }) {
   return size.width / size.height < 0.9;
 }
 
+/** Landscape camera distance: narrower landscape screens pull back so the arch clears the header and summary. */
+function landscapeDist(size: { width: number; height: number }) {
+  const aspect = size.width / size.height;
+  return 9.2 * Math.max(1, Math.pow(1.6 / aspect, 0.8));
+}
+
 function CameraRig({ focused }: { focused: boolean }) {
   const size = useThree((s) => s.size);
   const time = useRevealTime();
@@ -53,7 +59,7 @@ function CameraRig({ focused }: { focused: boolean }) {
     const cam = state.camera;
     const portrait = isPortrait(size);
     const dolly = Math.exp(-time.current * 0.8);
-    const baseZ = portrait ? 15 - 6 * dolly : 9.2 - 2.3 * dolly;
+    const baseZ = portrait ? 15 - 6 * dolly : landscapeDist(size) - 2.3 * dolly;
     const baseY = portrait ? 3.4 : 2.9;
     const px = focused ? 0 : 1.15 + dolly * 1.85 + state.pointer.x * 0.35;
     const py = focused ? 0 : state.pointer.y * 0.18;
@@ -108,8 +114,8 @@ function useSlots(n: number) {
     const portrait = isPortrait(size);
     const slots: THREE.Vector3[] = [];
     if (!portrait) {
-      // visible width at the box (distance ~9.2, fov 32)
-      const vw = 2 * 9.2 * Math.tan((16 * Math.PI) / 180) * aspect;
+      // visible width at the box (fov 32)
+      const vw = 2 * landscapeDist(size) * Math.tan((16 * Math.PI) / 180) * aspect;
       const span = Math.min(7.4, vw * 0.8);
       for (let i = 0; i < n; i++) {
         const xn = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;

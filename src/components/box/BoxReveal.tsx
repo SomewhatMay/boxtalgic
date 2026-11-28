@@ -93,7 +93,7 @@ export default function BoxReveal() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
         transition={{ duration: 0.9, delay: inFocus ? 0 : 1.1 }}
-        className="pointer-events-none absolute bottom-0 start-0 z-20 max-w-[460px] px-8 pb-[50px] sm:pb-8"
+        className="pointer-events-none absolute bottom-0 start-0 z-20 max-w-[460px] px-8 sm:max-w-[min(460px,36vw)] pb-[50px] sm:pb-8"
       >
         <p className="hidden font-serif text-[22px] italic leading-snug text-ink/85 sm:block md:text-[26px]">{box.summary}</p>
         <div className="mt-4 flex items-center gap-5">
