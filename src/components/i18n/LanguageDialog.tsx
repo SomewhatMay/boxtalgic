@@ -147,7 +147,7 @@ function LanguageDialogInner() {
       >
         <div className="flex flex-col gap-8">
           <div className="flex items-start justify-between gap-4">
-            <p className="label pt-3 text-muted">Welcome to Boxtolgia</p>
+            <p className="label pt-3 text-muted">Welcome to Boxstolgic</p>
             <button
               type="button"
               onClick={dismiss}
