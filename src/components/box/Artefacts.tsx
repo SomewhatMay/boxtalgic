@@ -134,6 +134,11 @@ export function SpiceJars({ spices }: { spices: Spice[] }) {
   const pos = layouts[Math.max(0, shown.length - 1)];
   return (
     <group position={[0, -0.27, 0]}>
+      {/* invisible hit area so clicks between jars still land */}
+      <mesh position={[0, 0.25, 0]}>
+        <boxGeometry args={[0.9, 0.6, 0.6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
       {shown.map((s, i) => (
         <Jar key={s.name + i} color={spiceColor(s.name, i)} position={pos[i]} height={i === 2 ? 0.5 : 0.42 - i * 0.04} />
       ))}
@@ -324,7 +329,7 @@ export function CandleJar({ candle }: { candle: CandleT }) {
       </mesh>
       {/* label band (front segment) */}
       <mesh position={[0, 0.3, 0]}>
-        <cylinderGeometry args={[0.3148, 0.3082, 0.22, 48, 1, true, -0.75, 1.5]} />
+        <cylinderGeometry args={[0.3197, 0.3127, 0.22, 48, 1, true, -0.8, 1.6]} />
         <meshStandardMaterial map={band} roughness={0.85} />
       </mesh>
       {/* wax */}

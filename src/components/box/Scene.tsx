@@ -1,7 +1,7 @@
 "use client";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Box } from "@/lib/types";
 import { Artefact } from "./Artefact";
@@ -12,7 +12,7 @@ import { FIRST_ITEM_AT, ITEM_STAGGER, type ArtefactKind, type Item } from "./hel
 const LINEN = new THREE.Color("#f6f5f2");
 const INK = new THREE.Color("#111111");
 
-const FOCUS_SCALE: Record<ArtefactKind, number> = { recipe: 1.45, spices: 2.1, stamp: 1.75, candle: 2.0 };
+const FOCUS_SCALE: Record<ArtefactKind, number> = { recipe: 1.28, spices: 1.75, stamp: 1.42, candle: 1.45 };
 const LABEL_Y: Record<ArtefactKind, number> = { recipe: -0.95, spices: -0.5, stamp: -0.78, candle: -0.55 };
 const TILTS: [number, number, number][] = [
   [-0.05, 0.22, 0.06],
@@ -33,14 +33,14 @@ function CameraRig({ focused }: { focused: boolean }) {
   useFrame((state, dt) => {
     const cam = state.camera;
     const portrait = isPortrait(size);
-    const baseZ = portrait ? 13.5 : 9.2;
+    const baseZ = portrait ? 15 : 9.2;
     const baseY = portrait ? 3.4 : 2.9;
     const px = focused ? 0 : state.pointer.x * 0.35;
     const py = focused ? 0 : state.pointer.y * 0.18;
     cam.position.x = THREE.MathUtils.damp(cam.position.x, px, 2, dt);
     cam.position.y = THREE.MathUtils.damp(cam.position.y, baseY + py, 2, dt);
     cam.position.z = THREE.MathUtils.damp(cam.position.z, baseZ, 0.9, dt); // slow dolly-out on load
-    look.set(0, portrait ? 2.1 : 1.6, 0);
+    look.set(0, portrait ? 1.8 : 1.75, 0);
     cam.lookAt(look);
   });
   return null;
@@ -54,14 +54,14 @@ function Atmosphere({ focused }: { focused: boolean }) {
   useFrame((_, dt) => {
     const k = 1 - Math.exp(-3.2 * dt);
     if (bg.current) bg.current.lerp(focused ? INK : LINEN, k);
-    if (ambient.current) ambient.current.intensity = THREE.MathUtils.lerp(ambient.current.intensity, focused ? 0.25 : 0.55, k);
+    if (ambient.current) ambient.current.intensity = THREE.MathUtils.lerp(ambient.current.intensity, focused ? 0.3 : 0.7, k);
     if (key.current) key.current.intensity = THREE.MathUtils.lerp(key.current.intensity, focused ? 2.2 : 1.6, k);
     scene.environmentIntensity = THREE.MathUtils.lerp(scene.environmentIntensity, focused ? 0.55 : 1, k);
   });
   return (
     <>
       <color ref={bg} attach="background" args={["#f6f5f2"]} />
-      <ambientLight ref={ambient} intensity={0.55} />
+      <ambientLight ref={ambient} intensity={0.7} />
       <directionalLight ref={key} position={[3.5, 7, 5]} intensity={1.6} />
       <directionalLight position={[-5, 3, -4]} intensity={0.7} />
       <Environment resolution={256}>
@@ -86,25 +86,26 @@ function useSlots(n: number) {
       const span = Math.min(7.4, vw * 0.8);
       for (let i = 0; i < n; i++) {
         const xn = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
-        slots.push(new THREE.Vector3((xn * span) / 2, 2.75 + (i % 2 ? 0.22 : -0.04), 0.25 - 0.7 * xn * xn));
+        // gentle arch: centre items ride higher so they clear the open lid
+        slots.push(new THREE.Vector3((xn * span) / 2, 2.95 + 0.5 * (1 - xn * xn) + (i % 2 ? 0.12 : -0.04), 0.35 - 0.8 * xn * xn));
       }
       return { slots, itemScale: span < 6 ? 0.85 : 1 };
     }
-    const vw = 2 * 13.5 * Math.tan((16 * Math.PI) / 180) * aspect;
+    const vw = 2 * 15 * Math.tan((16 * Math.PI) / 180) * aspect;
     const top = Math.ceil(n / 2);
     for (let i = 0; i < n; i++) {
       const row = i < top ? 0 : 1;
       const count = row === 0 ? top : n - top;
       const j = row === 0 ? i : i - top;
-      const span = Math.min(4.2, vw * 0.78);
+      const span = Math.min(4.2, vw * 0.6);
       const xn = count === 1 ? 0 : (j / (count - 1)) * 2 - 1;
-      slots.push(new THREE.Vector3((xn * span) / 2, row === 0 ? 4.6 : 2.95, 0.1));
+      slots.push(new THREE.Vector3((xn * span) / 2, row === 0 ? 4.35 : 2.95, 0.1));
     }
-    return { slots, itemScale: 0.8 };
+    return { slots, itemScale: 0.72 };
   }, [n, size]);
 }
 
-function Artefacts({ box, items, focusedId, onSelect }: SceneProps) {
+function Artefacts({ box, items, focusedId, onSelect, labels }: SceneProps) {
   const { slots, itemScale } = useSlots(items.length);
   return (
     <>
@@ -122,6 +123,7 @@ function Artefacts({ box, items, focusedId, onSelect }: SceneProps) {
           phase={i * 1.37}
           focusedId={focusedId}
           onSelect={onSelect}
+          labels={labels}
         >
           {it.kind === "recipe" && <RecipeCard recipe={box.recipe} />}
           {it.kind === "spices" && <SpiceJars spices={box.spices} />}
@@ -134,6 +136,7 @@ function Artefacts({ box, items, focusedId, onSelect }: SceneProps) {
 }
 
 type SceneProps = {
+  labels: RefObject<HTMLDivElement | null>;
   box: Box;
   items: Item[];
   focusedId: string | null;
@@ -147,12 +150,15 @@ export default function Scene(props: SceneProps & { onClear: () => void }) {
       dpr={[1, 2]}
       camera={{ fov: 32, position: [0, 3.6, 7.4], near: 0.1, far: 60 }}
       gl={{ antialias: true }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NeutralToneMapping; // keeps paper whites white (ACES greys them)
+      }}
       onPointerMissed={props.onClear}
     >
       <Atmosphere focused={focused} />
       <CameraRig focused={focused} />
       <BoxModel place={props.box.place} focused={focused} />
-      <Artefacts box={props.box} items={props.items} focusedId={props.focusedId} onSelect={props.onSelect} />
+      <Artefacts box={props.box} items={props.items} focusedId={props.focusedId} onSelect={props.onSelect} labels={props.labels} />
       <ContactShadows position={[0, 0.001, 0]} opacity={focused ? 0 : 0.42} scale={16} blur={2.6} far={5} resolution={512} color="#3b342b" />
     </Canvas>
   );

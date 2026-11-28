@@ -1,7 +1,7 @@
 "use client";
 import { Html } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import * as THREE from "three";
 import { ITEM_RISE_DUR, clamp01, easeOutCubic, lerp } from "./helpers";
 
@@ -33,10 +33,12 @@ type Props = {
   phase: number;
   focusedId: string | null;
   onSelect: (id: string) => void;
+  /** Stable DOM layer for labels; avoids drei Html remounting its React root (React 19 warning). */
+  labels: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 };
 
-export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, tilt, phase, focusedId, onSelect, children }: Props) {
+export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, tilt, phase, focusedId, onSelect, labels, children }: Props) {
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const readyRef = useRef(false);
@@ -132,7 +134,7 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
       <group ref={inner} onPointerOver={over} onPointerOut={out} onClick={click}>
         {children}
       </group>
-      <Html center position={[0, labelY, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+      <Html center portal={labels as RefObject<HTMLElement>} position={[0, labelY, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
         <div
           className="label whitespace-nowrap text-ink transition-opacity duration-700"
           style={{ opacity: ready && !focusedId ? (hovered ? 1 : 0.62) : 0 }}

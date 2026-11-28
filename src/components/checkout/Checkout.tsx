@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { mockBox } from "@/lib/mockBox";
 import { loadBox } from "@/lib/session";
 import type { Box } from "@/lib/types";
+import { fontVars } from "@/components/box/fontVars";
 
 const PRICE = 48;
 const SHIPPING = 12;
@@ -84,7 +85,7 @@ export default function Checkout() {
   };
 
   return (
-    <main className="min-h-screen bg-paper text-ink">
+    <main className="min-h-screen bg-paper text-ink" style={fontVars}>
       <header className="flex items-start justify-between px-8 pt-7">
         <Link href="/" className="font-serif text-[30px] leading-none">
           boxtalgic

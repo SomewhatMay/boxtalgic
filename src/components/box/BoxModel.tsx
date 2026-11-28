@@ -111,9 +111,12 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
     }
     if (root.current) {
       const g = root.current;
-      const ty = focused ? -0.55 : 0;
-      const ts = focused ? 0.88 : 1;
+      // in focus mode the box sinks back into the dark
+      const ty = focused ? -1.3 : 0;
+      const tz = focused ? -2.2 : 0;
+      const ts = focused ? 0.8 : 1;
       g.position.y = THREE.MathUtils.damp(g.position.y, ty, 3, dt);
+      g.position.z = THREE.MathUtils.damp(g.position.z, tz, 3, dt);
       const s = THREE.MathUtils.damp(g.scale.x, ts, 3, dt);
       g.scale.setScalar(s);
     }
