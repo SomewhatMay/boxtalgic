@@ -41,7 +41,7 @@ function useSupported() {
   return useSyncExternalStore(noop, () => !!getCtor(), () => false);
 }
 
-export type DictationNote = "denied" | "noSpeech" | "error" | null;
+export type DictationNote = "denied" | "noSpeech" | "unavailable" | "error" | null;
 
 type Options = {
   locale: Locale;
@@ -115,7 +115,15 @@ export function useDictation({ locale, value, onChange, onEnd }: Options) {
     };
     r.onerror = (e) => {
       if (e.error === "aborted") return;
-      setNote(e.error === "not-allowed" || e.error === "service-not-allowed" ? "denied" : e.error === "no-speech" ? "noSpeech" : "error");
+      console.warn("[dictation] recognition error:", e.error);
+      setNote(
+        e.error === "not-allowed" ? "denied"
+        : e.error === "no-speech" ? "noSpeech"
+        // network / service-not-allowed / language-not-supported: the browser has no working speech
+        // service (Brave, Arc, Electron/embedded previews, some Chromium builds) or none for this language.
+        : e.error === "network" || e.error === "service-not-allowed" || e.error === "language-not-supported" ? "unavailable"
+        : "error",
+      );
     };
     r.onend = () => {
       clearSilence();

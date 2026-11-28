@@ -147,6 +147,7 @@ export const es: Record<DictKey, string> = {
   "dictation.denied": "Micrófono bloqueado — aún puedes escribir.",
   "dictation.noSpeech": "No te oí — inténtalo de nuevo, o escribe.",
   "dictation.error": "El dictado se detuvo — aún puedes escribir.",
+  "dictation.unavailable": "La entrada por voz no está disponible en este navegador — prueba Chrome o Edge, o escribe.",
   "map.unavailable": "Mapa no disponible — escribe el lugar",
   // end survey-finish
 };

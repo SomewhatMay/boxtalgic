@@ -158,6 +158,7 @@ export const en = {
   "dictation.denied": "Microphone blocked — you can still type.",
   "dictation.noSpeech": "Didn't catch that — try again, or type.",
   "dictation.error": "Dictation stopped — you can still type.",
+  "dictation.unavailable": "Voice input isn’t available in this browser — try Chrome or Edge, or just type.",
   "map.unavailable": "Map unavailable — just type it in",
   // end survey-finish
 };

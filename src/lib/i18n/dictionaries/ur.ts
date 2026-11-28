@@ -148,6 +148,7 @@ export const ur: Record<DictKey, string> = {
   "dictation.denied": "مائیکروفون بند ہے — آپ اب بھی ٹائپ کر سکتے ہیں۔",
   "dictation.noSpeech": "کچھ سنائی نہیں دیا — دوبارہ کوشش کریں، یا ٹائپ کریں۔",
   "dictation.error": "ڈکٹیشن رک گئی — آپ اب بھی ٹائپ کر سکتے ہیں۔",
+  "dictation.unavailable": "اس براؤزر میں آواز سے لکھنا دستیاب نہیں — Chrome یا Edge آزمائیں، یا ٹائپ کریں۔",
   "map.unavailable": "نقشہ دستیاب نہیں — بس جگہ کا نام لکھ دیں",
   // end survey-finish
 };

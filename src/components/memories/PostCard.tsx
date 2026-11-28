@@ -33,8 +33,7 @@ export function PostCard({ post, index }: { post: MemoryPost; index: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.7, ease: EASE, delay: (index % 3) * 0.1 }}
-      whileHover={{ y: -4 }}
-      className="mb-8 flex break-inside-avoid flex-col bg-paper transition-shadow duration-300 hover:shadow-[0_24px_40px_-28px_rgba(17,17,17,0.35)]"
+      className="group mb-8 flex break-inside-avoid flex-col bg-paper"
     >
       {post.image ? (
         <div className={`${aspect} relative w-full overflow-hidden bg-fog`}>
@@ -44,7 +43,7 @@ export function PostCard({ post, index }: { post: MemoryPost; index: number }) {
             fill
             unoptimized
             sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
         </div>
       ) : (

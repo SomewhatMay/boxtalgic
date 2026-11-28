@@ -147,6 +147,7 @@ export const zh: Record<DictKey, string> = {
   "dictation.denied": "麦克风被阻止——你仍可以打字。",
   "dictation.noSpeech": "没有听清——请再试一次，或直接打字。",
   "dictation.error": "语音输入已停止——你仍可以打字。",
+  "dictation.unavailable": "此浏览器不支持语音输入——请使用 Chrome 或 Edge，或直接打字。",
   "map.unavailable": "地图暂不可用——直接输入地点即可",
   // end survey-finish
 };
