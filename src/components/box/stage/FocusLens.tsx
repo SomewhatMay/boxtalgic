@@ -1,8 +1,9 @@
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useEffect, useRef } from "react";
+import { useCallback, useMemo, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { FOCUS_DIST } from "../Artefact";
+import { useWarmup, type Warmer } from "./RevealClock";
 
 // Use the scene's hardware depth and filtered colour mip levels. The selected
 // plane samples the original image; more distant surfaces sample broader levels.
@@ -36,6 +37,18 @@ export function FocusLens({ focused }: { focused: boolean }) {
     return { target, uniforms, material, quad: new FullScreenQuad(material) };
   }, []);
   useEffect(() => () => { lens.target.dispose(); lens.material.dispose(); lens.quad.dispose(); }, [lens]);
+  // Before the box can open: size the target, compile the scene for render-target output
+  // (linear, no tone mapping) and the lens program, so the first focus does not hitch.
+  const size = useMemo(() => new THREE.Vector2(), []);
+  useWarmup(useCallback<Warmer>((gl, scene, camera) => {
+    gl.getSize(size); // same rounding as the per-frame resize below
+    const dpr = gl.getPixelRatio();
+    lens.target.setSize(Math.max(1, Math.round(size.x * dpr)), Math.max(1, Math.round(size.y * dpr)));
+    gl.setRenderTarget(lens.target);
+    gl.render(scene, camera);
+    gl.setRenderTarget(null);
+    lens.quad.render(gl);
+  }, [lens, size]));
   useFrame(({ gl, scene, camera, size, viewport }, dt) => {
     strength.current = THREE.MathUtils.damp(strength.current, focused ? 1 : 0, 5, dt);
     if (strength.current < 0.002) {

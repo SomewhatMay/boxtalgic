@@ -172,4 +172,7 @@ export const ur: Record<DictKey, string> = {
   "panel.choose.scentUpdated": "خوشبو بدل دی گئی",
   "panel.choose.dishUpdated": "پکوان بدل دیا گیا",
   "panel.choose.clear": "تلاش صاف کریں",
+  // box-preload
+  "box.preparing": "آپ کا ڈبہ تیار ہو رہا ہے…",
+  "loader.ready": "آپ کا ڈبہ تیار ہے",
 };

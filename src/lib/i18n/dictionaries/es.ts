@@ -171,4 +171,7 @@ export const es: Record<DictKey, string> = {
   "panel.choose.scentUpdated": "Aroma actualizado",
   "panel.choose.dishUpdated": "Plato actualizado",
   "panel.choose.clear": "Borrar búsqueda",
+  // box-preload
+  "box.preparing": "Preparando tu caja…",
+  "loader.ready": "Tu caja está lista",
 };
