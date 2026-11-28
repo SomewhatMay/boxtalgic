@@ -1,5 +1,6 @@
 // "How it works" film reel content, from Figma section "How it works — Film reel" (44:95).
-// The strip holds 10 frames; steps 01–04 sit on frames 1, 4, 7 and 10.
+// The strip holds 10 frames; steps 01–04 sit on frames 1, 4, 7 and 10 (photos: public/reel/01–04.jpg).
+// The WebGL reel shows only the 4 step frames, one caption each.
 
 export type ReelFrame = {
   slotLabel: string; // shown until a photo is dropped in
@@ -19,16 +20,16 @@ export type ReelState = {
 };
 
 export const REEL_FRAMES: readonly ReelFrame[] = [
-  { slotLabel: "DROP PHOTO — 01 · TELL US ABOUT HOME", lightLeak: true },
+  { slotLabel: "DROP PHOTO — 01 · TELL US ABOUT HOME", lightLeak: true, src: "/reel/01.jpg" },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
-  { slotLabel: "DROP PHOTO — 02 · WE BRING HOME BACK" },
+  { slotLabel: "DROP PHOTO — 02 · WE BRING HOME BACK", src: "/reel/02.jpg" },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY", lightLeak: true },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
-  { slotLabel: "DROP PHOTO — 03 · FIND HOME, HERE" },
+  { slotLabel: "DROP PHOTO — 03 · FIND HOME, HERE", src: "/reel/03.jpg" },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
-  { slotLabel: "DROP PHOTO — 04 · PASS IT ON", lightLeak: true },
+  { slotLabel: "DROP PHOTO — 04 · PASS IT ON", lightLeak: true, src: "/reel/04.jpg" },
 ];
 
 export const REEL_TICKS = ["01 HOME", "02 THE BOX", "03 HERE", "04 PASS IT ON"] as const;

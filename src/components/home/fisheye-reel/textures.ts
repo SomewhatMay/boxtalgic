@@ -1,8 +1,7 @@
-import { CanvasTexture, LinearFilter, SRGBColorSpace, Texture, TextureLoader } from "three";
+import { CanvasTexture, LinearFilter, RepeatWrapping, SRGBColorSpace, Texture, TextureLoader } from "three";
 import type { ReelFrame } from "@/lib/reel";
 import { FILM, REEL_GL, type ReelLayout } from "./config";
 
-const MAX_TEXTURE_W = 2048;
 const FILM_EDGE = "#2a1a0f";
 const FILM_BASE = "#160f0a";
 const EDGE_PRINT = "rgba(226,162,76,0.9)";
@@ -36,14 +35,18 @@ function monoFamily(): string {
 }
 
 /**
- * One repeat of the film band: base, sprocket holes, edge print. The photo window is
- * left dark (the shader draws the photo there). Edge print is decorative (canvas is aria-hidden).
+ * One pass of the film band over the real frames: base, sprocket holes, edge print. The band
+ * repeats it `copies` times round the loop, so every element tiles seamlessly. Frame i's photo
+ * window is centred at x = (i + 0.5) * span (the shader samples with that half-span offset).
+ * Edge print is decorative (canvas is aria-hidden), exempt from the 16px text minimum.
  */
-export function makeTileTexture(index: number, layout: ReelLayout, stock: string, dpr: number): Texture {
-  const scale = Math.min(dpr, MAX_TEXTURE_W / layout.tileW);
-  const W = layout.tileW * scale;
+export function makeFilmTexture(layout: ReelLayout, stock: string, dpr: number, maxSize: number): Texture {
+  const loopW = layout.span * layout.frames;
+  const scale = Math.min(dpr, maxSize / loopW, maxSize / layout.bandH);
+  const W = loopW * scale;
   const H = layout.bandH * scale;
   const u = H / FILM.bandH; // Figma px -> texture px
+  const spanPx = layout.span * scale;
   const { el, ctx } = canvas(W, H);
 
   const grad = ctx.createLinearGradient(0, 0, 0, H);
@@ -54,13 +57,13 @@ export function makeTileTexture(index: number, layout: ReelLayout, stock: string
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Sprockets: Figma 22×30, radius 4, 60 pitch, 12 inset — pitch adjusted to tile seamlessly.
+  // Sprockets: Figma 22×30, radius 4, ~60 pitch, 12 inset. Whole number per frame -> no seam anywhere.
   const holeW = 22 * u;
   const holeH = 30 * u;
-  const count = Math.max(1, Math.round(W / (60 * u)));
-  const pitch = W / count;
+  const perFrame = Math.max(1, Math.round(spanPx / (60 * u)));
+  const pitch = spanPx / perFrame;
   ctx.fillStyle = "#ffffff";
-  for (let k = 0; k < count; k++) {
+  for (let k = 0; k < perFrame * layout.frames; k++) {
     const x = k * pitch + (pitch - holeW) / 2;
     for (const y of [12 * u, H - 12 * u - holeH]) {
       ctx.beginPath();
@@ -69,22 +72,26 @@ export function makeTileTexture(index: number, layout: ReelLayout, stock: string
     }
   }
 
-  // Edge print (Figma offsets relative to the photo's left edge).
-  const photoLeft = (REEL_GL.GAP / 2) * scale;
+  // Edge print per frame (Figma offsets relative to the photo's left edge).
   const photoBottom = (FILM.photoTop + FILM.photoH) * u;
   const family = monoFamily();
-  ctx.fillStyle = EDGE_PRINT;
   ctx.textBaseline = "top";
-  ctx.font = `${10 * u}px ${family}`;
-  ctx.fillText("▸", photoLeft + 232 * u, photoBottom + 6 * u);
-  ctx.font = `bold ${10 * u}px ${family}`;
-  ctx.fillText(String(index + 1), photoLeft + 260 * u, photoBottom + 6 * u);
-  ctx.fillText(`${index + 1}A`, photoLeft + 520 * u, photoBottom + 6 * u);
-  ctx.font = `${9 * u}px ${family}`;
-  ctx.fillStyle = index % 2 === 0 ? "rgba(226,162,76,0.75)" : "rgba(226,162,76,0.6)";
-  ctx.fillText(index % 2 === 0 ? `${stock} 400 · 5063` : "◂ HOME · HERE ▸", photoLeft + 40 * u, 46 * u);
+  for (let i = 0; i < layout.frames; i++) {
+    const photoLeft = i * spanPx + (REEL_GL.GAP / 2) * scale;
+    ctx.fillStyle = EDGE_PRINT;
+    ctx.font = `${10 * u}px ${family}`;
+    ctx.fillText("▸", photoLeft + 232 * u, photoBottom + 6 * u);
+    ctx.font = `bold ${10 * u}px ${family}`;
+    ctx.fillText(String(i + 1), photoLeft + 260 * u, photoBottom + 6 * u);
+    ctx.fillText(`${i + 1}A`, photoLeft + 520 * u, photoBottom + 6 * u);
+    ctx.font = `${9 * u}px ${family}`;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(226,162,76,0.75)" : "rgba(226,162,76,0.6)";
+    ctx.fillText(i % 2 === 0 ? `${stock} 400 · 5063` : "◂ HOME · HERE ▸", photoLeft + 40 * u, 46 * u);
+  }
 
-  return finish(new CanvasTexture(el));
+  const texture = finish(new CanvasTexture(el));
+  texture.wrapS = RepeatWrapping;
+  return texture;
 }
 
 /** Figma placeholder fill (ungraded; the shader applies the vintage grade). */

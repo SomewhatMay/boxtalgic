@@ -27,7 +27,7 @@ export function useReelInput({ controller, layout, sectionRef, scrollDriven, pau
       onFirstMove();
       clearTimeout(snapTimer.current);
       snapTimer.current = setTimeout(() => {
-        c.target = Math.round(c.target / layout.tileW) * layout.tileW;
+        c.target = Math.round(c.target / layout.span) * layout.span;
         c.invalidate();
       }, REEL_GL.SNAP_DELAY_MS);
     },
@@ -39,14 +39,14 @@ export function useReelInput({ controller, layout, sectionRef, scrollDriven, pau
       if (!layout) return;
       const c = controller.current;
       clearTimeout(snapTimer.current);
-      c.target = (Math.round(c.target / layout.tileW) + frames) * layout.tileW;
+      c.target = (Math.round(c.target / layout.span) + frames) * layout.span;
       c.invalidate();
       onFirstMove();
     },
     [controller, layout, onFirstMove],
   );
 
-  // Vertical page scroll through the pinned section -> one pass covers the whole roll.
+  // Vertical page scroll through the pinned section -> one pass visits every real frame once.
   useEffect(() => {
     if (!scrollDriven || paused || !layout) return;
     let last = window.scrollY;
@@ -58,7 +58,7 @@ export function useReelInput({ controller, layout, sectionRef, scrollDriven, pau
       const rect = section.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
       const travel = Math.max(1, section.offsetHeight - window.innerHeight);
-      nudge(delta * ((layout.total - layout.tileW) / travel));
+      nudge(delta * ((layout.span * (layout.frames - 1)) / travel));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
