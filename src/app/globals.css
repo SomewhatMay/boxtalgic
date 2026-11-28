@@ -109,11 +109,25 @@ body {
 }
 
 /* ---- Accessibility bar: text size (A / A+ / A++) ---- */
-html[data-text-size="1"] body {
+/* Pages that set html[data-text-zoom="off"] (/box, see AccessibilityBar) keep the body unzoomed: a zoomed
+   WebGL canvas renders cropped and drei's projected labels drift. They enlarge .text-zoom-local panels instead. */
+html[data-text-size="1"]:not([data-text-zoom="off"]) body,
+html[data-text-size="1"][data-text-zoom="off"] .text-zoom-local {
   zoom: 1.125;
 }
-html[data-text-size="2"] body {
+html[data-text-size="2"]:not([data-text-zoom="off"]) body,
+html[data-text-size="2"][data-text-zoom="off"] .text-zoom-local {
   zoom: 1.25;
+}
+
+/* Room below the last content for the floating "Accessibility & language" toggle (bottom-end, ~60px),
+   so it never sits on a footer link or label once you scroll to the end. /box (fixed scene) hides the toggle. */
+html:not([data-text-zoom="off"]) body {
+  padding-bottom: 72px;
+}
+/* The full-screen MENU overlay is modal and has its own "Accessibility & language" entry. */
+html:has(#mobile-menu) [data-a11y-toggle] {
+  display: none;
 }
 
 /* ---- Site "Reduce motion" toggle mirrors the OS setting ---- */

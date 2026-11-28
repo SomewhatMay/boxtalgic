@@ -2,22 +2,24 @@
 import { SiteHeader } from "@/components/site/SiteHeader";
 
 import { useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 import { MEMORY_POSTS, type MemoryKind } from "@/lib/posts";
 import { PostCard } from "./PostCard";
 
 type Filter = "all" | MemoryKind;
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "ALL" },
-  { value: "recipe", label: "RECIPES" },
-  { value: "candle", label: "CANDLES" },
-  { value: "stamp", label: "STAMPS" },
+const FILTERS: { value: Filter; label: `memories.filter.${Filter}` }[] = [
+  { value: "all", label: "memories.filter.all" },
+  { value: "recipe", label: "memories.filter.recipe" },
+  { value: "candle", label: "memories.filter.candle" },
+  { value: "stamp", label: "memories.filter.stamp" },
 ];
 
 // Only posts with a photo make it onto the polaroid wall.
 const PHOTO_POSTS = MEMORY_POSTS.filter((p) => p.image);
 
 export function MemoriesWall() {
+  const t = useT();
   const [filter, setFilter] = useState<Filter>("all");
   const posts = filter === "all" ? PHOTO_POSTS : PHOTO_POSTS.filter((p) => p.kind === filter);
 
@@ -26,16 +28,16 @@ export function MemoriesWall() {
       <SiteHeader position="sticky" />
 
       <section className="px-4 pt-16 pb-12 md:px-8 md:pt-24">
-        <p className="label text-muted">MEMORIES · {PHOTO_POSTS.length}</p>
+        <p className="label text-muted">{t("memories.count", { count: PHOTO_POSTS.length })}</p>
         <h1 className="mt-5 font-serif text-[52px] leading-[0.95] md:text-[96px]">
-          Tables set <em className="italic">far from home</em>
+          {t("memories.title.lead")}
+          <em className="italic">{t("memories.title.em")}</em>
+          {t("memories.title.tail")}
         </h1>
-        <p className="mt-6 max-w-[520px] text-[16px] leading-[1.6] text-muted">
-          Notes from people who opened a box and, for a minute, were back in a kitchen far away.
-        </p>
+        <p className="mt-6 max-w-[520px] text-[16px] leading-[1.6] text-muted">{t("memories.intro")}</p>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <div role="group" aria-label="Filter posts" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div role="group" aria-label={t("memories.filter.label")} className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {FILTERS.map((f, i) => (
               <span key={f.value} className="flex items-center gap-4">
                 {i > 0 && (
@@ -51,7 +53,7 @@ export function MemoriesWall() {
                     filter === f.value ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
                   }`}
                 >
-                  {f.label}
+                  {t(f.label)}
                 </button>
               </span>
             ))}
@@ -60,7 +62,7 @@ export function MemoriesWall() {
 
         <div className="mt-10 flex flex-wrap items-center gap-6">
           <button type="button" disabled className="btn pointer-events-none opacity-40">
-            SHARE YOUR BOX
+            {t("memories.share")}
           </button>
         </div>
       </section>
@@ -74,8 +76,8 @@ export function MemoriesWall() {
       </main>
 
       <footer className="flex justify-between border-t border-rule px-4 py-5 md:px-8">
-        <span className="label text-muted">A box of home, built from your memories</span>
-        <span className="label hidden text-muted sm:inline">Est. from memory</span>
+        <span className="label text-muted">{t("survey.tagline")}</span>
+        <span className="label hidden text-muted sm:inline">{t("survey.est")}</span>
       </footer>
     </div>
   );

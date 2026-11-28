@@ -4,6 +4,7 @@ import { Html } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import * as THREE from "three";
+import { useReduceMotion } from "@/lib/motionPreference";
 import { ITEM_RISE_DUR, clamp01, easeOutCubic, lerp } from "./helpers";
 
 import { useRevealTime } from "./stage/RevealClock";
@@ -45,6 +46,8 @@ type Props = {
 export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, tilt, phase, focusedId, onSelect, labels, children }: Props) {
   const { dir } = useLocale();
   const time = useRevealTime();
+  // Reduce motion: no looping bob/sway once the items have settled.
+  const sway = useReduceMotion() ? 0 : 1;
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const readyRef = useRef(false);
@@ -91,7 +94,7 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
       paintLabel();
     }
     const e = easeOutCubic(p);
-    const bob = Math.sin(t * 1.1 + phase) * 0.06 * e;
+    const bob = Math.sin(t * 1.1 + phase) * 0.06 * e * sway;
     const target = tmp.v;
     let s: number;
 
@@ -124,13 +127,13 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
 
     // orientation
     if (isFocused) {
-      tmp.e.set(0, Math.sin(t * 0.55) * 0.32, 0);
+      tmp.e.set(0, Math.sin(t * 0.55) * 0.32 * sway, 0);
       tmp.q.setFromEuler(tmp.e).premultiply(camera.quaternion);
     } else {
       tmp.e.set(
-        tilt[0] + Math.sin(t * 0.7 + phase) * 0.05,
-        tilt[1] + Math.sin(t * 0.5 + phase) * 0.14 + (1 - e) * Math.PI * 1.6,
-        tilt[2] + Math.sin(t * 0.6 + phase * 2) * 0.04,
+        tilt[0] + Math.sin(t * 0.7 + phase) * 0.05 * sway,
+        tilt[1] + Math.sin(t * 0.5 + phase) * 0.14 * sway + (1 - e) * Math.PI * 1.6,
+        tilt[2] + Math.sin(t * 0.6 + phase * 2) * 0.04 * sway,
       );
       tmp.q.setFromEuler(tmp.e);
     }

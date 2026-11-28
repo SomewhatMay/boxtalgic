@@ -1,11 +1,13 @@
 import type { Locale } from "../config";
 import { howItWorks } from "./how-it-works";
+import { memories } from "./memories";
+import { site } from "./site";
 import { ui } from "./ui";
 
 // Per-page UI dictionaries, merged into translate(). Each page owns its own module.
-const PAGES = [ui, howItWorks] as const;
+const PAGES = [ui, howItWorks, site, memories] as const;
 
-export type PageKey = keyof typeof ui.en | keyof typeof howItWorks.en;
+export type PageKey = keyof typeof ui.en | keyof typeof howItWorks.en | keyof typeof site.en | keyof typeof memories.en;
 
 /** Page string for a locale, falling back to English. Undefined if no page owns the key. */
 export function pageString(locale: Locale, key: string): string | undefined {

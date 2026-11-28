@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 import { MobileMenu } from "./MobileMenu";
 import { HOW_IT_WORKS_ID, NAV_LINKS, SITE_NAME, isActive, scrollOnHome } from "./nav";
 
@@ -15,6 +16,7 @@ type Props = {
 
 /** Site-wide top bar (Figma "Top bar" 28:10), shared by every page. Hairline appears once the page scrolls. */
 export function SiteHeader({ position = "fixed", compact = false }: Props) {
+  const t = useT();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,7 +48,7 @@ export function SiteHeader({ position = "fixed", compact = false }: Props) {
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>
-        <nav aria-label="Primary" className="w-full">
+        <nav aria-label={t("site.nav.label")} className="w-full">
           <ul className="flex w-full gap-6">
             {NAV_LINKS.map((link) => {
               const active = isActive(current, link.href);
@@ -60,7 +62,7 @@ export function SiteHeader({ position = "fixed", compact = false }: Props) {
                       if (scrollOnHome(pathname, link.href)) e.preventDefault();
                     }}
                   >
-                    {active ? `● ${link.label}` : link.label}
+                    {active ? `● ${t(link.labelKey)}` : t(link.labelKey)}
                   </Link>
                 </li>
               );
@@ -76,12 +78,12 @@ export function SiteHeader({ position = "fixed", compact = false }: Props) {
         </Link>
         <button
           type="button"
-          className="label h-11 px-2 -mr-2"
+          className="label h-11 px-2 -me-2"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           onClick={() => setMenuOpen(true)}
         >
-          MENU
+          {t("site.menu.open")}
         </button>
       </div>
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} pathname={pathname} current={current} />

@@ -1,17 +1,21 @@
 // Site-wide name + navigation. Wordmark per the newer Figma frames (reel states, film edge print).
 // The nav follows the site's flow, top to bottom: the homepage hero, its How it works reel,
 // then the survey, then the community wall.
+import type { TKey } from "@/lib/i18n/translate";
+
+// The wordmark is never translated.
 export const SITE_NAME = "BOXTALGIA";
 
-export type NavLink = { label: string; href: string };
+/** `label` is the English text; render `t(link.labelKey)`. */
+export type NavLink = { label: string; labelKey: TKey; href: string };
 
 export const HOW_IT_WORKS_ID = "how-it-works";
 
 export const NAV_LINKS: readonly NavLink[] = [
-  { label: "HOME", href: "/" },
-  { label: "HOW IT WORKS", href: `/#${HOW_IT_WORKS_ID}` },
-  { label: "BEGIN SURVEY", href: "/survey" },
-  { label: "MEMORIES", href: "/memories" },
+  { label: "HOME", labelKey: "site.nav.home", href: "/" },
+  { label: "HOW IT WORKS", labelKey: "site.nav.how", href: `/#${HOW_IT_WORKS_ID}` },
+  { label: "BEGIN SURVEY", labelKey: "site.nav.survey", href: "/survey" },
+  { label: "MEMORIES", labelKey: "site.nav.memories", href: "/memories" },
 ];
 
 /**
