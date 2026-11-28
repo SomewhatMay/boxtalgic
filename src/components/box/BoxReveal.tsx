@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mockBox } from "@/lib/mockBox";
-import { loadBox } from "@/lib/session";
+import { loadBox, saveBox } from "@/lib/session";
+import type { Box } from "@/lib/types";
 import { FocusPanel } from "./FocusPanel";
 import { fontVars } from "./fontVars";
 import { buildItems, revealDoneAt } from "./helpers";
@@ -11,7 +12,11 @@ import Scene from "./Scene";
 
 // Rendered client-only (see BoxClient), so sessionStorage is safe to read during init.
 export default function BoxReveal() {
-  const [box] = useState(() => loadBox() ?? mockBox);
+  const [box, setBox] = useState(() => loadBox() ?? mockBox);
+  const changeBox = useCallback((b: Box) => {
+    setBox(b); // recipe/candle swaps from FocusPanel
+    saveBox(b);
+  }, []);
   const items = useMemo(() => buildItems(box), [box]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [run, setRun] = useState(0); // bump to replay the opening
@@ -104,7 +109,7 @@ export default function BoxReveal() {
 
       {/* focus detail */}
       <AnimatePresence>
-        {focused && <FocusPanel box={box} item={focused} index={focusedIndex} total={items.length} onClose={clear} />}
+        {focused && <FocusPanel box={box} item={focused} index={focusedIndex} total={items.length} onClose={clear} onChange={changeBox} />}
       </AnimatePresence>
     </main>
   );

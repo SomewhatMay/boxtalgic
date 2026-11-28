@@ -1,6 +1,6 @@
 import { ApiError, FunctionCallingConfigMode, type Content, type Tool, type FunctionCall, type GenerateContentResponse } from "@google/genai";
 import { getGemini, MODEL, MODEL_CHAIN } from "@/lib/gemini";
-import type { Box, Spice, Stamp, SurveyAnswers } from "@/lib/types";
+import type { Box, Candle, RecipeOption, Spice, Stamp, SurveyAnswers } from "@/lib/types";
 import { findPlaces } from "./places";
 import { searchStamps, type StampCandidate } from "./stamps";
 import { webSearch, type SearchResult } from "./webSearch";
@@ -53,24 +53,28 @@ const TOOLS = [
           properties: {
             place: { ...str, description: "Normalised 'City, Country'" },
             summary: { ...str, description: "1-2 sentences" },
-            recipe: {
-              type: "object",
-              properties: {
-                title: str,
-                story: { ...str, description: "Why this dish, tied to their answers" },
-                ingredientsToBuy: { ...strArr, description: "FRESH items only (meat, veg, dairy, bread) with quantities" },
-                equipment: strArr,
-                steps: strArr,
-              },
-              required: ["title", "story", "ingredientsToBuy", "equipment", "steps"],
-            },
-            spices: {
+            recipeOptions: {
               type: "array",
-              description: "3-5 NON-PERISHABLE dry spices/seasonings we ship",
+              description: "Exactly 3 DIFFERENT dishes, best match first. Each has its own spices.",
               items: {
                 type: "object",
-                properties: { name: str, amount: { ...str, description: "e.g. 20 g" }, why: str },
-                required: ["name", "amount", "why"],
+                properties: {
+                  title: str,
+                  story: { ...str, description: "One sentence: why this dish, tied to their answers" },
+                  ingredientsToBuy: { ...strArr, description: "FRESH items only (meat, veg, dairy, bread) with quantities" },
+                  equipment: strArr,
+                  steps: { ...strArr, description: "4-6 concise steps" },
+                  spices: {
+                    type: "array",
+                    description: "3-5 NON-PERISHABLE dry spices/seasonings we ship for THIS dish",
+                    items: {
+                      type: "object",
+                      properties: { name: str, amount: { ...str, description: "e.g. 20 g" }, why: str },
+                      required: ["name", "amount", "why"],
+                    },
+                  },
+                },
+                required: ["title", "story", "ingredientsToBuy", "equipment", "steps", "spices"],
               },
             },
             stamps: {
@@ -86,22 +90,26 @@ const TOOLS = [
                 required: ["candidateId", "title", "description"],
               },
             },
-            candle: {
-              type: "object",
-              properties: {
-                name: str,
-                notes: {
-                  type: "object",
-                  properties: { top: strArr, heart: strArr, base: strArr },
-                  required: ["top", "heart", "base"],
+            candleOptions: {
+              type: "array",
+              description: "Exactly 3 DIFFERENT candle scents, best match first",
+              items: {
+                type: "object",
+                properties: {
+                  name: str,
+                  notes: {
+                    type: "object",
+                    properties: { top: strArr, heart: strArr, base: strArr },
+                    required: ["top", "heart", "base"],
+                  },
+                  description: { ...str, description: "One sentence: what it evokes" },
                 },
-                description: { ...str, description: "What it evokes" },
+                required: ["name", "notes", "description"],
               },
-              required: ["name", "notes", "description"],
             },
             sourceUrls: { ...strArr, description: "URLs from web_search results you actually used" },
           },
-          required: ["place", "summary", "recipe", "spices", "stamps", "candle", "sourceUrls"],
+          required: ["place", "summary", "recipeOptions", "stamps", "candleOptions", "sourceUrls"],
         },
       },
     ],
@@ -109,7 +117,7 @@ const TOOLS = [
 ] as unknown as Tool[]; // lowercase JSON-schema types work with the API (see scripts/probe-tools.mjs)
 
 function prompt(a: SurveyAnswers) {
-  return `You design a "nostalgia box" for someone who moved away from home. We ship: 3-5 non-perishable spices for one iconic dish, 1-3 real vintage postage stamps from their home country, and a scented candle. They buy the fresh ingredients themselves.
+  return `You design a "nostalgia box" for someone who moved away from home. We ship: 3-5 non-perishable spices for an iconic dish, 1-3 real vintage postage stamps from their home country, and a scented candle. The user can swap the dish and the candle, so you propose 3 of each, best first. They buy the fresh ingredients themselves.
 
 Their answers:
 - Hometown: ${a.hometown}
@@ -121,9 +129,9 @@ Their answers:
 Research with the tools (be quick; call several tools in parallel in one turn when you can, about 4-8 calls total):
 1. The named restaurants: what they are known for (signature dishes, menus). Use find_places and/or web_search.
 2. The memory scene: the smells, sounds and sights of that place.
-3. Pick ONE iconic dish that can be cooked at home and fits their foods/restaurants; find its typical spices.
+3. Pick 3 different iconic dishes that can be cooked at home and fit their foods/restaurants (the best match first); know each one's typical spices.
 4. Stamps: search_stamps(country, subject) with the city name as one subject and 1-2 broad words from their memory (e.g. 'mosque', 'lake'). Prefer candidates that clearly relate to the place or memory.
-Then call submit_box. Rules: ingredientsToBuy = fresh/perishable items only (meat, fish, vegetables, herbs, dairy, eggs, bread; assume they already have flour, sugar, oil, salt); spices = 3-5 non-perishable only; stamps MUST use candidateId values returned by search_stamps (1-3); candle notes (top/heart/base) evoke the memory; summary 1-2 sentences; place = "City, Country"; sourceUrls = urls of web_search results you used. Write warmly and specifically, in English.`;
+Then call submit_box. Rules: ingredientsToBuy = fresh/perishable items only (meat, fish, vegetables, herbs, dairy, eggs, bread; assume they already have flour, sugar, oil, salt); recipeOptions = exactly 3 distinct dishes, best first, each with its own 3-5 non-perishable spices and 4-6 concise steps; stamps MUST use candidateId values returned by search_stamps (1-3); candleOptions = exactly 3 distinct scents, best first, whose notes (top/heart/base) evoke the memory; summary 1-2 sentences; place = "City, Country"; sourceUrls = urls of web_search results you used. Write warmly and specifically, in English.`;
 }
 
 type Ctx = {
@@ -183,10 +191,49 @@ function countryOf(place: string, hometown: string) {
   return parts[parts.length - 1] ?? hometown;
 }
 
+type Obj = Record<string, unknown>;
+
+const toSpices = (v: unknown): Spice[] =>
+  (arr(v) as Obj[])
+    .map((x) => ({ name: s(x?.name), amount: s(x?.amount, "20 g") || "20 g", why: s(x?.why) }))
+    .filter((x) => x.name)
+    .slice(0, 5);
+
+function toRecipeOption(r: Obj, spicesFallback?: unknown): RecipeOption {
+  return {
+    recipe: {
+      title: s(r?.title),
+      story: s(r?.story),
+      ingredientsToBuy: strs(r?.ingredientsToBuy),
+      equipment: strs(r?.equipment),
+      steps: strs(r?.steps),
+    },
+    spices: toSpices(r?.spices ?? spicesFallback),
+  };
+}
+
+function toCandle(c: Obj): Candle {
+  const notes = (c?.notes ?? {}) as Obj;
+  return { name: s(c?.name), notes: { top: strs(notes.top), heart: strs(notes.heart), base: strs(notes.base) }, description: s(c?.description) };
+}
+
+// Usable = can be shown and cooked/smelled. Invalid ones are dropped; we keep at least one (even if weak).
+const okRecipe = (o: RecipeOption) => Boolean(o.recipe.title && o.recipe.steps.length && o.spices.length);
+const okCandle = (c: Candle) => Boolean(c.name && c.notes.top.length);
+function pick<T>(all: T[], ok: (x: T) => boolean): T[] {
+  const good = all.filter(ok);
+  return (good.length ? good : all.slice(0, 1)).slice(0, 3);
+}
+
 async function toBox(raw: Record<string, unknown>, ctx: Ctx, answers: SurveyAnswers): Promise<Box> {
-  const recipe = (raw.recipe ?? {}) as Record<string, unknown>;
-  const candle = (raw.candle ?? {}) as Record<string, unknown>;
-  const notes = (candle.notes ?? {}) as Record<string, unknown>;
+  // Tolerate the old single recipe/candle shape too, in case the model falls back to it.
+  const rawRecipes = arr(raw.recipeOptions).length ? (arr(raw.recipeOptions) as Obj[]) : raw.recipe ? [raw.recipe as Obj] : [];
+  const rawCandles = arr(raw.candleOptions).length ? (arr(raw.candleOptions) as Obj[]) : raw.candle ? [raw.candle as Obj] : [];
+  const recipeOptions = pick(rawRecipes.map((r) => toRecipeOption(r, raw.spices)), okRecipe);
+  const candleOptions = pick(rawCandles.map(toCandle), okCandle);
+  const empty: RecipeOption = { recipe: { title: "", story: "", ingredientsToBuy: [], equipment: [], steps: [] }, spices: [] };
+  const first = recipeOptions[0] ?? empty;
+  const candle = candleOptions[0] ?? toCandle({});
   const place = s(raw.place) || answers.hometown;
 
   // Stamps: only candidates the server actually returned (by id, or by exact image URL).
@@ -218,11 +265,6 @@ async function toBox(raw: Record<string, unknown>, ctx: Ctx, answers: SurveyAnsw
       stamps.push({ title: c.title, description: `A real stamp from ${countryOf(place, answers.hometown)}.`, imageUrl: c.imageUrl, sourceUrl: c.sourceUrl });
   }
 
-  const spices: Spice[] = (arr(raw.spices) as Record<string, unknown>[])
-    .map((x) => ({ name: s(x?.name), amount: s(x?.amount, "20 g") || "20 g", why: s(x?.why) }))
-    .filter((x) => x.name)
-    .slice(0, 5);
-
   let sources = strs(raw.sourceUrls)
     .map((u) => ctx.sources.get(u))
     .filter((x): x is SearchResult => Boolean(x));
@@ -232,20 +274,12 @@ async function toBox(raw: Record<string, unknown>, ctx: Ctx, answers: SurveyAnsw
   return {
     place,
     summary: s(raw.summary),
-    recipe: {
-      title: s(recipe.title),
-      story: s(recipe.story),
-      ingredientsToBuy: strs(recipe.ingredientsToBuy),
-      equipment: strs(recipe.equipment),
-      steps: strs(recipe.steps),
-    },
-    spices,
+    recipe: first.recipe,
+    spices: first.spices,
     stamps,
-    candle: {
-      name: s(candle.name),
-      notes: { top: strs(notes.top), heart: strs(notes.heart), base: strs(notes.base) },
-      description: s(candle.description),
-    },
+    candle,
+    recipeOptions,
+    candleOptions,
     sources: uniq,
   };
 }
@@ -257,6 +291,7 @@ function problems(b: Box): string[] {
   if (b.spices.length < 3) p.push("need 3-5 spices");
   if (!b.candle.name || !b.candle.notes.top.length) p.push("candle needs a name and notes");
   if (!b.summary) p.push("summary is empty");
+  // Fewer than 3 recipe/candle options is fine (we use what's there); not worth an extra turn.
   return p;
 }
 
@@ -363,6 +398,6 @@ export async function designBox(answers: SurveyAnswers): Promise<Box> {
 
   const box = out.box;
   if (!box) throw new Error("model never called submit_box");
-  console.log(`[research] done in ${elapsed()}ms: ${box.place}, ${box.stamps.length} stamps, ${box.sources?.length ?? 0} sources`);
+  console.log(`[research] done in ${elapsed()}ms: ${box.place}, ${box.recipeOptions?.length ?? 0} recipes, ${box.candleOptions?.length ?? 0} candles, ${box.stamps.length} stamps, ${box.sources?.length ?? 0} sources`);
   return box;
 }
