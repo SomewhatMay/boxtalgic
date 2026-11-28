@@ -1,6 +1,6 @@
 // "How it works" film reel content, from Figma section "How it works — Film reel" (44:95).
-// The strip holds 10 frames; steps 01–04 sit on frames 1, 4, 7 and 10 (photos: public/reel/01–04.jpg).
-// The WebGL reel shows only the 4 step frames, one caption each.
+// The strip holds 10 frames; steps 01–05 sit on frames 1, 3, 5, 8 and 10 (photos: public/reel/01–05.jpg).
+// The WebGL reel shows only the 5 step frames, one caption each. Step 05 copy is a draft (not in Figma).
 
 export type ReelFrame = {
   slotLabel: string; // shown until a photo is dropped in
@@ -20,19 +20,19 @@ export type ReelState = {
 };
 
 export const REEL_FRAMES: readonly ReelFrame[] = [
-  { slotLabel: "DROP PHOTO — 01 · TELL US ABOUT HOME", lightLeak: true, src: "/reel/01.jpg" },
+  { slotLabel: "01 · FOOD", lightLeak: true, src: "/reel/01.jpg", alt: "Hands folding dumplings into a bamboo steamer." },
+  { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
+  { slotLabel: "02 · MUSIC", src: "/reel/02.jpg", alt: "A vintage reel-to-reel tape recorder." },
+  { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
+  { slotLabel: "03 · PLACE", lightLeak: true, src: "/reel/03.jpg", alt: "Golden rice stalks in a green field." },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
-  { slotLabel: "DROP PHOTO — 02 · WE BRING HOME BACK", src: "/reel/02.jpg" },
-  { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY", lightLeak: true },
+  { slotLabel: "04 · HERE", src: "/reel/04.jpg", alt: "The Toronto skyline and CN Tower across Lake Ontario at golden hour." },
   { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
-  { slotLabel: "DROP PHOTO — 03 · FIND HOME, HERE", src: "/reel/03.jpg" },
-  { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
-  { slotLabel: "DROP PHOTO — IN-BETWEEN MEMORY" },
-  { slotLabel: "DROP PHOTO — 04 · PASS IT ON", lightLeak: true, src: "/reel/04.jpg" },
+  { slotLabel: "05 · TOGETHER", lightLeak: true, src: "/reel/05.jpg", alt: "Hands opening an album of old black-and-white photographs." },
 ];
 
-export const REEL_TICKS = ["01 HOME", "02 THE BOX", "03 HERE", "04 PASS IT ON"] as const;
+export const REEL_TICKS = ["01 HOME", "02 THE BOX", "03 HERE", "04 PASS IT ON", "05 TOGETHER"] as const;
 
 export const REEL_STATES: readonly ReelState[] = [
   {
@@ -54,26 +54,34 @@ export const REEL_STATES: readonly ReelState[] = [
   },
   {
     numeral: "02",
-    counter: "FRAME 04 / 10",
+    counter: "FRAME 03 / 10",
     label: "A — 2 · SCENT · TASTE · RECIPE · POSTCARD",
     heading: "We bring home back to you.",
     body: "A candle that smells like rain on your street, teas and spices from your region, a recipe from your mother’s kitchen and a postcard to send back — packed into one box.",
-    frameIndex: 3,
+    frameIndex: 2,
   },
   {
     numeral: "03",
-    counter: "FRAME 07 / 10",
+    counter: "FRAME 05 / 10",
     label: "A — 3 · HERE AND NOW",
     heading: "Find home, here.",
     body: "Discover where to find those flavours, sounds and celebrations in your new city — and start collecting new memories alongside the old ones.",
-    frameIndex: 6,
+    frameIndex: 4,
   },
   {
     numeral: "04",
-    counter: "FRAME 10 / 10",
+    counter: "FRAME 08 / 10",
     label: "A — 4 · FAMILY · FRIENDS · COMMUNITY",
     heading: "Pass it on.",
     body: "Share your stories with your children, friends and neighbours so the culture you carried doesn’t fade.",
+    frameIndex: 7,
+  },
+  {
+    numeral: "05",
+    counter: "FRAME 10 / 10",
+    label: "A — 5 · YOUR ARCHIVE · ALWAYS HERE",
+    heading: "Keep it all together.",
+    body: "Every memory you share is kept in your own archive — photos, recipes, songs and voice notes, in any language — so home is there whenever you need it, and ready to pass on.",
     frameIndex: 9,
   },
 ];

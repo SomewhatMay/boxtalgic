@@ -25,19 +25,36 @@ export function SiteHeader() {
         scrolled ? "border-rule" : "border-transparent"
       }`}
     >
-      {/* Desktop: centred wordmark over a 6-cell nav. */}
-      <div className="hidden md:flex flex-col items-center gap-4 px-8 pt-5">
+      {/* Desktop: one bar. Wordmark at the start, links at the end, survey as the outlined call to action. */}
+      <div className="hidden md:flex h-20 items-center justify-between gap-8 px-8">
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>
-        <nav aria-label="Primary" className="w-full">
-          <ul className="flex w-full gap-6">
+        <nav aria-label="Primary">
+          <ul className="flex items-center gap-8">
             {NAV_LINKS.map((link) => {
               const active = isActive(pathname, link.href);
+              const cta = link.href === "/survey";
               return (
-                <li key={link.href} className="flex-1 min-w-0 border-b border-rule pb-2">
-                  <Link href={link.href} aria-current={active ? "page" : undefined} className="label block">
-                    {active ? `● ${link.label}` : link.label}
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={
+                      cta
+                        ? "label inline-flex h-11 items-center gap-2 border border-ink px-5 transition-colors duration-300 hover:bg-ink hover:text-paper"
+                        : `label inline-flex h-11 items-center underline-offset-[6px] hover:underline ${active ? "underline" : ""}`
+                    }
+                  >
+                    {cta ? (
+                      <>
+                        {link.label} <span aria-hidden className="inline-block rtl:-scale-x-100">▸</span>
+                      </>
+                    ) : active ? (
+                      `● ${link.label}`
+                    ) : (
+                      link.label
+                    )}
                   </Link>
                 </li>
               );

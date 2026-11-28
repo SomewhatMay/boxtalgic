@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { OPEN_A11Y_SETTINGS_EVENT } from "@/components/i18n/LanguageDialog";
 import { LOCALES, LOCALE_META } from "@/lib/i18n/config";
 import { setSiteReduceMotion, useReduceMotion } from "@/lib/motionPreference";
 
@@ -52,6 +53,16 @@ export function AccessibilityBar() {
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = String(reduceMotion);
   }, [reduceMotion]);
+
+  // The language pop-up's "More accessibility settings" link opens this panel.
+  useEffect(() => {
+    const openPanel = () => {
+      setOpen(true);
+      requestAnimationFrame(() => document.getElementById(panelId)?.querySelector("button")?.focus());
+    };
+    window.addEventListener(OPEN_A11Y_SETTINGS_EVENT, openPanel);
+    return () => window.removeEventListener(OPEN_A11Y_SETTINGS_EVENT, openPanel);
+  }, [panelId]);
 
   useEffect(() => {
     if (!open) return;

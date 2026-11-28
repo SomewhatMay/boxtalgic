@@ -1,7 +1,12 @@
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import type { Metadata } from "next";
+import { HowItWorksPage } from "@/components/how-it-works/HowItWorksPage";
 
-export const metadata = { title: "How it works" };
+export const metadata: Metadata = {
+  title: "How It Works",
+  description:
+    "Tell us about home, and we'll help you bring those memories back — and weave them into your life in Canada.",
+};
 
-export default function HowItWorksPage() {
-  return <PlaceholderPage title="How it works" />;
+export default function Page() {
+  return <HowItWorksPage />;
 }
