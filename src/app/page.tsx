@@ -1,16 +1,19 @@
 import Link from "next/link";
+import FilmReel from "@/components/home/FilmReel";
+import Hero from "@/components/home/Hero";
 
-// Homepage — owned by the homepage team. Replace freely.
+// Homepage — owned by the homepage team.
 export default function Home() {
   return (
-    <main className="min-h-screen grid place-items-center p-8">
-      <div className="text-center space-y-6">
-        <h1 className="text-5xl font-semibold">boxtalgic</h1>
-        <p className="opacity-70">A box of home, built from your memories.</p>
-        <Link href="/survey" className="inline-block rounded-full bg-teal-600 px-6 py-3 text-white">
-          Start your box
+    <main className="font-sans">
+      <Hero />
+      <FilmReel />
+      <section className="px-8 py-40 text-center">
+        <h2 className="font-serif text-[64px] leading-none">Where is home for you?</h2>
+        <Link href="/survey" className="btn font-mono! mt-12">
+          Begin survey ▸
         </Link>
-      </div>
+      </section>
     </main>
   );
 }

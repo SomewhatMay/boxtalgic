@@ -1,0 +1,119 @@
+/* Film reel: vintage texture + projector motion. All motion is disabled for reduced-motion users. */
+
+.viewport {
+  background: #120b06;
+}
+
+.base {
+  background: linear-gradient(180deg, #2a1a0e 0%, #150d08 9%, #120b06 50%, #150d08 91%, #2a1a0e 100%);
+}
+
+/* Sprocket holes, backlit like a projector gate. */
+.railTop,
+.railBottom {
+  background-repeat: repeat-x;
+  background-size: 56px 64px;
+}
+.railTop {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='64'><rect x='17' y='9' width='22' height='28' rx='4.5' fill='%23f1e6d3'/></svg>");
+}
+.railBottom {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='64'><rect x='17' y='27' width='22' height='28' rx='4.5' fill='%23f1e6d3'/></svg>");
+}
+
+.edge {
+  font-family: var(--font-courier-prime), "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #e2a24c;
+  white-space: nowrap;
+}
+
+/* Per-frame treatment: soft vignette + inner edge so photos sit *in* the film. */
+.frame {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 55% 50%, transparent 55%, rgba(20, 10, 4, 0.55) 100%);
+  pointer-events: none;
+}
+.leak {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 70% at 0% 30%, rgba(255, 98, 30, 0.55), rgba(255, 150, 70, 0.18) 45%, transparent 75%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.unexposed {
+  background: radial-gradient(ellipse at 50% 50%, #3a2616 0%, #1c120b 70%);
+}
+
+/* Text panel scrim: warm dark on the left, clear by the time it reaches the photo. */
+.scrim {
+  background: linear-gradient(90deg, rgba(14, 8, 4, 0.94) 0%, rgba(14, 8, 4, 0.82) 48%, rgba(14, 8, 4, 0.35) 78%, rgba(14, 8, 4, 0) 100%);
+}
+.scrimMobile {
+  background: linear-gradient(0deg, rgba(14, 8, 4, 0.96) 0%, rgba(14, 8, 4, 0.85) 60%, rgba(14, 8, 4, 0) 100%);
+}
+
+/* Gate weave: the whole strip drifts by a fraction of a pixel, like film in a projector. */
+.weave {
+  animation: weave 0.42s steps(3) infinite;
+}
+@keyframes weave {
+  0% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(0.5px, -0.6px, 0); }
+  66% { transform: translate3d(-0.4px, 0.4px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* Projector flicker: tiny irregular brightness changes. */
+.flicker {
+  background: radial-gradient(ellipse at 60% 50%, rgba(255, 236, 205, 0.06), transparent 70%);
+  mix-blend-mode: screen;
+  animation: flicker 2.6s linear infinite;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 0.9; }
+  7% { opacity: 0.55; }
+  9% { opacity: 1; }
+  31% { opacity: 0.8; }
+  33% { opacity: 1; }
+  58% { opacity: 0.7; }
+  61% { opacity: 0.95; }
+  83% { opacity: 0.6; }
+  85% { opacity: 1; }
+}
+
+/* Moving grain on top of everything. */
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  animation: grain 0.5s steps(5) infinite;
+}
+@keyframes grain {
+  0% { background-position: 0 0; }
+  20% { background-position: -60px 40px; }
+  40% { background-position: 50px -70px; }
+  60% { background-position: -90px -20px; }
+  80% { background-position: 30px 90px; }
+  100% { background-position: 0 0; }
+}
+
+/* Warm burn that flashes across the gate when the chapter changes. */
+.burn {
+  background: radial-gradient(ellipse 60% 90% at 100% 50%, rgba(255, 120, 40, 0.7), rgba(255, 170, 90, 0.25) 40%, transparent 70%);
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weave,
+  .flicker,
+  .grain {
+    animation: none;
+  }
+}
