@@ -6,18 +6,20 @@ import { mockBox } from "@/lib/mockBox";
 import { loadBox, saveBox } from "@/lib/session";
 import type { Box } from "@/lib/types";
 import { FocusPanel } from "./FocusPanel";
-import { fontVars } from "./fontVars";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { buildItems } from "./helpers";
 import Scene from "./Scene";
 
 // Rendered client-only (see BoxClient), so sessionStorage is safe to read during init.
 export default function BoxReveal() {
+  const t = useT();
+  const { dir } = useLocale();
   const [box, setBox] = useState(() => loadBox() ?? mockBox);
   const changeBox = useCallback((b: Box) => {
     setBox(b); // recipe/candle swaps from FocusPanel
     saveBox(b);
   }, []);
-  const items = useMemo(() => buildItems(box), [box]);
+  const items = useMemo(() => buildItems(box, t), [box, t]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [run, setRun] = useState(0); // bump to replay the opening
   const [revealed, setRevealed] = useState(false);
@@ -44,7 +46,7 @@ export default function BoxReveal() {
   const tone = `transition-colors duration-700 ${dark ? "text-paper" : "text-ink"}`;
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-linen" style={fontVars}>
+    <main className="fixed inset-0 overflow-hidden bg-linen font-sans">
       <div className="absolute inset-0">
         <Scene key={run} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
       </div>
@@ -60,9 +62,9 @@ export default function BoxReveal() {
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: dark ? 0 : 1, y: 0 }}
           transition={{ duration: 0.8, delay: dark ? 0 : 0.3 }}
-          className="label sm:pt-2 sm:text-right"
+          className="label sm:pt-2 sm:text-end"
         >
-          Your box · {box.place}
+          {t("box.header", { place: box.place })}
         </motion.p>
       </header>
 
@@ -71,12 +73,12 @@ export default function BoxReveal() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: dark ? 0 : 1, y: 0 }}
         transition={{ duration: 0.9, delay: dark ? 0 : 0.6 }}
-        className="pointer-events-none absolute bottom-0 left-0 z-20 max-w-[460px] px-8 pb-[50px] sm:pb-8"
+        className="pointer-events-none absolute bottom-0 start-0 z-20 max-w-[460px] px-8 pb-[50px] sm:pb-8"
       >
         <p className="hidden font-serif text-[22px] italic leading-snug text-ink/85 sm:block md:text-[26px]">{box.summary}</p>
         <div className="mt-4 flex items-center gap-5">
           <motion.span animate={{ opacity: revealed ? 1 : 0 }} transition={{ duration: 0.8 }} className="label text-muted">
-            Tap to look closer
+            {t("box.tapToLook")}
           </motion.span>
           <button
             onClick={() => {
@@ -85,7 +87,7 @@ export default function BoxReveal() {
             }}
             className={`label pointer-events-auto hidden text-muted underline-offset-4 sm:inline hover:text-ink hover:underline ${dark ? "pointer-events-none" : ""}`}
           >
-            Replay
+            {t("box.replay")}
           </button>
         </div>
       </motion.div>
@@ -97,10 +99,10 @@ export default function BoxReveal() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.4 } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
-            className="fixed bottom-8 right-8 z-20"
+            className="fixed bottom-8 end-8 z-20"
           >
             <Link href="/checkout" className="btn bg-paper">
-              Continue →
+              {t("common.continue")} {dir === "rtl" ? "←" : "→"}
             </Link>
           </motion.div>
         )}

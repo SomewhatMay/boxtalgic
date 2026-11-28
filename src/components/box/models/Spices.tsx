@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { useLocale } from "@/components/i18n/I18nProvider";
 import * as THREE from "three";
 import type { Spice } from "@/lib/types";
 import { turned } from "./geometry";
@@ -102,6 +103,7 @@ const positions: [number, number, number][] = [
   [0, 0.065, -0.239],
 ];
 function Jar({ spice, index, single }: { spice: Spice; index: number; single: boolean }) {
+  const { locale } = useLocale();
   const color = pigment(spice.name);
   const whole =
     !/ground|powder/i.test(spice.name) &&
@@ -134,7 +136,7 @@ function Jar({ spice, index, single }: { spice: Spice; index: number; single: bo
       {whole && <Grains color={color} elongated={/cumin|fennel|sesame/i.test(spice.name)} />}
       <mesh position-y={0.168}>
         <cylinderGeometry args={[0.156, 0.156, 0.137, 32, 1, true, -1, 2]} />
-        <meshStandardMaterial map={spiceLabel(spice)} roughness={0.91} />
+        <meshStandardMaterial map={spiceLabel(spice, locale)} roughness={0.91} />
       </mesh>
     </group>
   );

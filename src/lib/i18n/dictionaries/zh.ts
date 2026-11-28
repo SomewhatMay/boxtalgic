@@ -133,4 +133,9 @@ export const zh: Record<DictKey, string> = {
   "home.start": "开始你的盒子",
 
   "language.label": "语言",
+  // box-finish
+  "options.chooseDish": "选择菜品",
+  "box.opening": "正在打开你的盒子",
+  "box.canvas.soy": "BOXTALGIC / 大豆蜡",
+  "box.canvas.pantry": "BOXTALGIC / 香料柜",
 };

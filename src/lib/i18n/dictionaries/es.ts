@@ -133,4 +133,9 @@ export const es: Record<DictKey, string> = {
   "home.start": "Empieza tu caja",
 
   "language.label": "Idioma",
+  // box-finish
+  "options.chooseDish": "Elige tu plato",
+  "box.opening": "Abriendo tu caja",
+  "box.canvas.soy": "BOXTALGIC / CERA DE SOJA",
+  "box.canvas.pantry": "BOXTALGIC / DESPENSA",
 };

@@ -1,4 +1,5 @@
 "use client";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -46,6 +47,8 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
   const root = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
   const { outer, inner } = useCardboard();
+  const t = useT();
+  const { locale } = useLocale();
   const placeUpper = place.toUpperCase();
 
   const front = useCanvasTexture(
@@ -58,10 +61,10 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
       ctx.font = `italic 150px ${f.serif}`;
       ctx.fillText("boxtalgic", w / 2, h * 0.44);
       ctx.font = `30px ${f.mono}`;
-      ctx.fillText(`A BOX OF HOME  ·  ${placeUpper}`, w / 2, h * 0.78);
+      ctx.fillText(t("box.canvas.home", { place: placeUpper }), w / 2, h * 0.78);
       ctx.fillRect(w / 2 - 220, h * 0.64, 440, 2);
     },
-    placeUpper,
+    `${locale}:${placeUpper}`,
   );
 
   const top = useCanvasTexture(
@@ -75,13 +78,13 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `30px ${f.mono}`;
-      ctx.fillText("HANDLE WITH CARE  ·  CONTAINS MEMORIES", w / 2, h * 0.3);
+      ctx.fillText(t("box.canvas.handle"), w / 2, h * 0.3);
       ctx.font = `italic 120px ${f.serif}`;
       ctx.fillText(place, w / 2, h * 0.52);
       ctx.font = `30px ${f.mono}`;
-      ctx.fillText("THIS SIDE UP  ↑", w / 2, h * 0.74);
+      ctx.fillText(t("box.canvas.thisSideUp"), w / 2, h * 0.74);
     },
-    place,
+    `${locale}:${place}`,
   );
 
   const underside = useCanvasTexture(
@@ -92,12 +95,12 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `italic 150px ${f.serif}`;
-      ctx.fillText("Welcome home.", w / 2, h * 0.46);
+      ctx.fillText(t("box.canvas.welcome"), w / 2, h * 0.46, w - 60);
       ctx.font = `28px ${f.mono}`;
-      const lines = wrap(ctx, `PACKED WITH MEMORIES OF ${placeUpper}`, w - 200);
+      const lines = wrap(ctx, t("box.canvas.packed", { place: placeUpper }), w - 200);
       lines.forEach((l, i) => ctx.fillText(l, w / 2, h * 0.66 + i * 40));
     },
-    placeUpper,
+    `${locale}:${placeUpper}`,
   );
 
   useFrame((_, dt) => {
@@ -115,13 +118,14 @@ export function BoxModel({ place, focused }: { place: string; focused: boolean }
     if (root.current) {
       const g = root.current;
       // in focus mode the box sinks back into the dark
-      const ty = focused ? -1.3 : 0;
+      const ty = focused ? -12 : 0;
       const tz = focused ? -2.2 : 0;
       const ts = focused ? 0.8 : 1;
       g.position.y = THREE.MathUtils.damp(g.position.y, ty, 3, dt);
       g.position.z = THREE.MathUtils.damp(g.position.z, tz, 3, dt);
       const s = THREE.MathUtils.damp(g.scale.x, ts, 3, dt);
       g.scale.setScalar(s);
+      g.visible = !focused || g.position.y > -7;
     }
   });
 

@@ -144,6 +144,11 @@ export const en = {
 
   // language picker
   "language.label": "Language",
+  // box-finish
+  "options.chooseDish": "Choose your dish",
+  "box.opening": "Opening your box",
+  "box.canvas.soy": "BOXTALGIC / SOY WAX",
+  "box.canvas.pantry": "BOXTALGIC / PANTRY",
 };
 
 export type DictKey = keyof typeof en;

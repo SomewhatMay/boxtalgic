@@ -134,4 +134,9 @@ export const ur: Record<DictKey, string> = {
   "home.start": "اپنا ڈبہ شروع کریں",
 
   "language.label": "زبان",
+  // box-finish
+  "options.chooseDish": "اپنا پکوان چنیں",
+  "box.opening": "آپ کا ڈبہ کھل رہا ہے",
+  "box.canvas.soy": "BOXTALGIC / سویا موم",
+  "box.canvas.pantry": "BOXTALGIC / مصالحہ گھر",
 };
