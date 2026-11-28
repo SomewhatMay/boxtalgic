@@ -4,12 +4,14 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./hometown-map.css";
 import { Map as MapLibre, Marker, setWorkerUrl } from "maplibre-gl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LatLon, MapView } from "./useHometownGeo";
 
 // MapLibre v6 finds its worker relative to its own module URL, which a bundler breaks.
 // Let webpack emit the (self-contained) worker as an asset and point MapLibre at it.
-setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
+setWorkerUrl(
+  new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href,
+);
 
 const STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 const WORLD = { center: [12, 24] as [number, number], zoom: 0.9 };
@@ -26,6 +28,7 @@ export default function HometownMap({ pin, view, locating, onPick }: Props) {
   const map = useRef<MapLibre | null>(null);
   const marker = useRef<Marker | null>(null);
   const pinEl = useRef<HTMLDivElement | null>(null);
+  const [failed, setFailed] = useState(false);
   const pickRef = useRef(onPick);
   useEffect(() => {
     pickRef.current = onPick;
@@ -33,27 +36,38 @@ export default function HometownMap({ pin, view, locating, onPick }: Props) {
 
   useEffect(() => {
     if (!el.current) return;
-    const m = new MapLibre({
-      container: el.current,
-      style: STYLE,
-      ...WORLD,
-      minZoom: 0.5,
-      maxZoom: 14,
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchPitch: false,
-      attributionControl: { compact: true },
-      fadeDuration: 150,
-    });
+    let m: MapLibre;
+    try {
+      m = new MapLibre({
+        container: el.current,
+        style: STYLE,
+        ...WORLD,
+        minZoom: 0.5,
+        maxZoom: 14,
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        attributionControl: { compact: true },
+        fadeDuration: 150,
+      });
+    } catch (err) {
+      // No WebGL (old device, blocked GPU): degrade to a quiet panel; typing still works.
+      console.warn("Hometown map unavailable", err);
+      setFailed(true);
+      return;
+    }
     m.touchZoomRotate.disableRotation();
     m.keyboard.disableRotation();
     m.getCanvas().style.cursor = "crosshair";
-    m.on("click", (e) => pickRef.current({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
+    m.on("click", (e) =>
+      pickRef.current({ lat: e.lngLat.lat, lon: e.lngLat.lng }),
+    );
     map.current = m;
 
     const node = document.createElement("div");
     node.className = "hm-pin";
-    node.innerHTML = '<span class="hm-pin-ring"></span><span class="hm-pin-dot"></span>';
+    node.innerHTML =
+      '<span class="hm-pin-ring"></span><span class="hm-pin-dot"></span>';
     pinEl.current = node;
     marker.current = new Marker({ element: node, anchor: "center" });
 
@@ -104,5 +118,17 @@ export default function HometownMap({ pin, view, locating, onPick }: Props) {
       );
   }, [view]);
 
-  return <div ref={el} className="hm-map absolute inset-0" />;
+  return (
+    <>
+      {/* Wrapper holds the positioning: .maplibregl-map (unlayered CSS) forces position:relative on `el`. */}
+      <div className="absolute inset-0">
+        <div ref={el} className="hm-map h-full w-full" />
+      </div>
+      {failed && (
+        <div className="label absolute inset-0 flex items-center justify-center bg-linen text-muted">
+          Map unavailable — just type it in
+        </div>
+      )}
+    </>
+  );
 }

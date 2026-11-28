@@ -51,13 +51,21 @@ const PLACE_KEYS = [
   "province",
 ];
 
+// Admin-speak -> how people say it: "Lahore District" -> "Lahore", "Greater London" -> "London".
+const tidy = (s: string) =>
+  s
+    .replace(/^(Greater|City of|Municipality of)\s+/i, "")
+    .replace(/\s+(District|Division|Municipality|Municipal Corporation|Metropolitan Municipality|Prefecture)$/i, "")
+    .trim() || s;
+
 function toResult(p: NominatimPlace): GeocodeResult | null {
   const lat = Number(p.lat);
   const lon = Number(p.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
 
   const a = p.address ?? {};
-  const place = PLACE_KEYS.map((k) => a[k]).find(Boolean) ?? (p.name && p.name !== a.country ? p.name : undefined);
+  const raw = PLACE_KEYS.map((k) => a[k]).find(Boolean) ?? (p.name && p.name !== a.country ? p.name : undefined);
+  const place = raw && tidy(raw);
   const parts = [place, a.country].filter((s): s is string => !!s);
   const label = [...new Set(parts)].join(", ") || p.display_name?.split(",").slice(0, 2).join(",").trim() || "";
   if (!label) return null;
