@@ -1,0 +1,84 @@
+/* Hometown map: Positron, pushed fully monochrome to sit on the paper palette. */
+.hm-map .maplibregl-canvas {
+  filter: grayscale(1) contrast(1.04) brightness(1.02);
+}
+.hm-map .maplibregl-canvas:focus {
+  outline: none;
+}
+
+/* Keep the (required) attribution, but small and quiet. */
+.hm-map .maplibregl-ctrl-attrib {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgb(255 255 255 / 0.75) !important;
+  color: var(--color-muted);
+}
+.hm-map .maplibregl-ctrl-attrib a {
+  color: var(--color-muted);
+}
+.hm-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  min-height: 20px;
+}
+
+/* Pin: an ink dot with a soft pulse ring. */
+.hm-pin {
+  /* MapLibre positions this absolutely (.maplibregl-marker); don't override position. */
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.hm-pin-dot {
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-paper);
+  animation: hm-drop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 200ms;
+}
+.hm-pin-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-ink);
+  opacity: 0;
+  animation: hm-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) 400ms infinite;
+}
+.hm-pin.is-locating .hm-pin-dot {
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.hm-pin.is-locating .hm-pin-ring {
+  animation-duration: 1s;
+  animation-delay: 0ms;
+}
+
+@keyframes hm-pulse {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes hm-drop {
+  0% {
+    transform: translateY(-14px) scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-pin-dot,
+  .hm-pin-ring {
+    animation: none;
+  }
+}

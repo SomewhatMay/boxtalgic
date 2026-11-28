@@ -3,11 +3,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { SurveyAnswers } from "@/lib/types";
 import { DesigningLoader } from "./DesigningLoader";
 import { QuestionStep } from "./QuestionStep";
 import { EMPTY_ANSWERS, pad, QUESTIONS } from "./questions";
+import { useHometownGeo } from "./useHometownGeo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -17,6 +18,10 @@ export function Survey() {
   const [dir, setDir] = useState<1 | -1>(1);
   const [answers, setAnswers] = useState<SurveyAnswers>(EMPTY_ANSWERS);
   const [done, setDone] = useState(false);
+
+  // Lives here (not in the step) so Back to step 1 restores the pin.
+  const setHometown = useCallback((v: string) => setAnswers((a) => ({ ...a, hometown: v })), []);
+  const geo = useHometownGeo(answers.hometown, setHometown);
 
   const total = QUESTIONS.length;
   const q = QUESTIONS[step];
@@ -93,6 +98,7 @@ export function Survey() {
                 onNext={next}
                 onBack={back}
                 isLast={step === total - 1}
+                geo={q.key === "hometown" ? geo : undefined}
               />
             </motion.div>
           )}
