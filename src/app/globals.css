@@ -5,7 +5,7 @@
 @theme inline {
   --color-paper: #ffffff;
   --color-ink: #111111;
-  --color-muted: #6e6e6e;
+  --color-muted: #5f5f5f; /* secondary text: 6.4:1 on white, 5.9:1 on linen */
   --color-fog: #ededed;
   --color-rule: #dadad6;
   --color-linen: #f6f5f2;
@@ -84,8 +84,56 @@ body {
 }
 
 :focus-visible {
-  outline: 1px solid var(--color-ink);
+  outline: 2px solid var(--color-ink);
   outline-offset: 4px;
+}
+
+/* ---- Type scale (nothing below 16px) ---- */
+/* Page title (Figma 96 @1440). */
+@utility text-display {
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 6.667vw, 96px);
+  line-height: 0.95;
+}
+/* Section title (Figma 32). */
+@utility text-h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.222vw, 32px);
+  line-height: 1.15;
+}
+/* Big stat figure (Figma 96). */
+@utility text-stat {
+  font-family: var(--font-serif);
+  font-size: clamp(64px, 6.667vw, 96px);
+  line-height: 1;
+}
+
+/* ---- Accessibility bar: text size (A / A+ / A++) ---- */
+html[data-text-size="1"] body {
+  zoom: 1.125;
+}
+html[data-text-size="2"] body {
+  zoom: 1.25;
+}
+
+/* ---- Site "Reduce motion" toggle mirrors the OS setting ---- */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---- Vintage photo treatment (non-reel pages): eases to full colour on hover / focus ---- */
+@utility img-vintage {
+  filter: sepia(0.15) saturate(0.9);
+  transition: filter 600ms var(--ease-out-soft);
+}
+.img-vintage:hover,
+:is(a, button, [tabindex]):is(:hover, :focus-visible) .img-vintage {
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -98,3 +146,15 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Language pop-up: fade + 16px rise, 300ms (neutralised by the reduced-motion rules above) ---- */
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dialog-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(16px); }
+}
+.dialog-in { animation: dialog-in 300ms var(--ease-out-soft) both; }
+.dialog-out { animation: dialog-out 300ms var(--ease-out-soft) both; }

@@ -50,7 +50,7 @@ export const fr: Record<DictKey, string> = {
   "loader.status.candle": "Coulage de votre bougie…",
   "loader.status.folding": "Pliage de la boîte…",
   "loader.status.recipe": "Rédaction de votre fiche recette…",
-  "loader.postmark": "{place} · BOXTALGIC · POSTÉ AVEC SOIN · ",
+  "loader.postmark": "{place} · BOXSTOLGIC · POSTÉ AVEC SOIN · ",
   "loader.postmarkFallback": "Chez vous",
 
   "map.locating": "LOCALISATION…",
@@ -74,7 +74,7 @@ export const fr: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "RECETTE · N° 01",
   "box.canvas.youllNeed": "IL VOUS FAUDRA",
   "box.canvas.postage": "AFFRANCHISSEMENT",
-  "box.canvas.candle": "BOXTALGIC · BOUGIE",
+  "box.canvas.candle": "BOXSTOLGIC · BOUGIE",
   "box.canvas.home": "UNE BOÎTE DE CHEZ SOI · {place}",
   "box.canvas.handle": "FRAGILE · CONTIENT DES SOUVENIRS",
   "box.canvas.thisSideUp": "CE CÔTÉ VERS LE HAUT ↑",
@@ -150,4 +150,25 @@ export const fr: Record<DictKey, string> = {
   "dictation.unavailable": "La saisie vocale n’est pas disponible dans ce navigateur — essayez Chrome ou Edge, ou écrivez.",
   "map.unavailable": "Carte indisponible — tapez simplement le lieu",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "Choisissez votre plat",
+  "box.opening": "Ouverture de votre boîte",
+  "box.canvas.soy": "BOXSTOLGIC / CIRE DE SOJA",
+  "box.canvas.pantry": "BOXSTOLGIC / ÉPICERIE",
+  // box-scene
+  "box.tapToOpen": "Touchez pour ouvrir",
+  // box-panel
+  "panel.choose.scent": "Choisir un autre parfum",
+  "panel.choose.dish": "Choisir un autre plat",
+  "panel.choose.scentSearchLabel": "Rechercher un parfum",
+  "panel.choose.dishSearchLabel": "Rechercher un plat",
+  "panel.choose.scentPlaceholder": "Rechercher un parfum — ex. jasmin, pluie, cèdre",
+  "panel.choose.dishPlaceholder": "Rechercher un plat — ex. brioches, sauce, paprika",
+  "panel.choose.recommended": "Recommandé pour vous",
+  "panel.choose.ourScents": "Nos parfums",
+  "panel.choose.noScents": "Aucun parfum ne correspond",
+  "panel.choose.noDishes": "Aucun plat ne correspond",
+  "panel.choose.scentUpdated": "Parfum mis à jour",
+  "panel.choose.dishUpdated": "Plat mis à jour",
+  "panel.choose.clear": "Effacer la recherche",
 };

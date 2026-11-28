@@ -60,17 +60,17 @@ export function PostCard({ post, index }: { post: MemoryPost; index: number }) {
 
         <div>
           <h2 className="font-serif text-[30px] leading-none">{post.name}</h2>
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 text-[16px] text-muted">
             from {post.from} · now in {post.now}
           </p>
         </div>
 
         <div>
-          <p lang={post.lang} dir={rtl ? "rtl" : undefined} className="text-[15px] leading-[1.6]">
+          <p lang={post.lang} dir={rtl ? "rtl" : undefined} className="text-[16px] leading-[1.6]">
             {post.story}
           </p>
           {post.translation && (
-            <p lang="en" className="mt-3 text-[13px] leading-[1.6] text-muted italic">
+            <p lang="en" className="mt-3 text-[16px] leading-[1.6] text-muted italic">
               {post.translation}
             </p>
           )}

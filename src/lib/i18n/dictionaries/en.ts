@@ -53,7 +53,7 @@ export const en = {
   "loader.status.candle": "Pouring your candle…",
   "loader.status.folding": "Folding the box…",
   "loader.status.recipe": "Writing your recipe card…",
-  "loader.postmark": "{place} · BOXTALGIC · POSTED WITH CARE · ",
+  "loader.postmark": "{place} · BOXSTOLGIC · POSTED WITH CARE · ",
   "loader.postmarkFallback": "Home",
 
   // map (survey, upcoming)
@@ -81,7 +81,7 @@ export const en = {
   "box.canvas.recipeHeader": "RECIPE · N° 01",
   "box.canvas.youllNeed": "YOU'LL NEED",
   "box.canvas.postage": "POSTAGE",
-  "box.canvas.candle": "BOXTALGIC · CANDLE",
+  "box.canvas.candle": "BOXSTOLGIC · CANDLE",
   "box.canvas.home": "A BOX OF HOME · {place}",
   "box.canvas.handle": "HANDLE WITH CARE · CONTAINS MEMORIES",
   "box.canvas.thisSideUp": "THIS SIDE UP ↑",
@@ -161,6 +161,27 @@ export const en = {
   "dictation.unavailable": "Voice input isn’t available in this browser — try Chrome or Edge, or just type.",
   "map.unavailable": "Map unavailable — just type it in",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "Choose your dish",
+  "box.opening": "Opening your box",
+  "box.canvas.soy": "BOXSTOLGIC / SOY WAX",
+  "box.canvas.pantry": "BOXSTOLGIC / PANTRY",
+  // box-scene
+  "box.tapToOpen": "Tap to open",
+  // box-panel
+  "panel.choose.scent": "Choose a different scent",
+  "panel.choose.dish": "Choose a different dish",
+  "panel.choose.scentSearchLabel": "Search scents",
+  "panel.choose.dishSearchLabel": "Search dishes",
+  "panel.choose.scentPlaceholder": "Search scents — e.g. jasmine, rain, cedar",
+  "panel.choose.dishPlaceholder": "Search dishes — e.g. buns, gravy, paprika",
+  "panel.choose.recommended": "Recommended for you",
+  "panel.choose.ourScents": "Our scents",
+  "panel.choose.noScents": "No scents match",
+  "panel.choose.noDishes": "No dishes match",
+  "panel.choose.scentUpdated": "Scent updated",
+  "panel.choose.dishUpdated": "Dish updated",
+  "panel.choose.clear": "Clear search",
 };
 
 export type DictKey = keyof typeof en;

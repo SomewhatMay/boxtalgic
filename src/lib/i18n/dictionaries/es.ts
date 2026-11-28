@@ -50,7 +50,7 @@ export const es: Record<DictKey, string> = {
   "loader.status.candle": "Vertiendo tu vela…",
   "loader.status.folding": "Doblando la caja…",
   "loader.status.recipe": "Escribiendo tu tarjeta de receta…",
-  "loader.postmark": "{place} · BOXTALGIC · ENVIADO CON CUIDADO · ",
+  "loader.postmark": "{place} · BOXSTOLGIC · ENVIADO CON CUIDADO · ",
   "loader.postmarkFallback": "Hogar",
 
   "map.locating": "LOCALIZANDO…",
@@ -74,7 +74,7 @@ export const es: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "RECETA · N° 01",
   "box.canvas.youllNeed": "NECESITARÁS",
   "box.canvas.postage": "CORREO",
-  "box.canvas.candle": "BOXTALGIC · VELA",
+  "box.canvas.candle": "BOXSTOLGIC · VELA",
   "box.canvas.home": "UNA CAJA DE HOGAR · {place}",
   "box.canvas.handle": "FRÁGIL · CONTIENE RECUERDOS",
   "box.canvas.thisSideUp": "ESTE LADO ARRIBA ↑",
@@ -150,4 +150,25 @@ export const es: Record<DictKey, string> = {
   "dictation.unavailable": "La entrada por voz no está disponible en este navegador — prueba Chrome o Edge, o escribe.",
   "map.unavailable": "Mapa no disponible — escribe el lugar",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "Elige tu plato",
+  "box.opening": "Abriendo tu caja",
+  "box.canvas.soy": "BOXSTOLGIC / CERA DE SOJA",
+  "box.canvas.pantry": "BOXSTOLGIC / DESPENSA",
+  // box-scene
+  "box.tapToOpen": "Toca para abrir",
+  // box-panel
+  "panel.choose.scent": "Elegir otro aroma",
+  "panel.choose.dish": "Elegir otro plato",
+  "panel.choose.scentSearchLabel": "Buscar aromas",
+  "panel.choose.dishSearchLabel": "Buscar platos",
+  "panel.choose.scentPlaceholder": "Buscar aromas — p. ej. jazmín, lluvia, cedro",
+  "panel.choose.dishPlaceholder": "Buscar platos — p. ej. bollos, salsa, pimentón",
+  "panel.choose.recommended": "Recomendado para ti",
+  "panel.choose.ourScents": "Nuestros aromas",
+  "panel.choose.noScents": "Ningún aroma coincide",
+  "panel.choose.noDishes": "Ningún plato coincide",
+  "panel.choose.scentUpdated": "Aroma actualizado",
+  "panel.choose.dishUpdated": "Plato actualizado",
+  "panel.choose.clear": "Borrar búsqueda",
 };

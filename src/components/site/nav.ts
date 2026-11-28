@@ -1,7 +1,7 @@
 // Site-wide name + navigation. Wordmark per the newer Figma frames (reel states, film edge print).
 // The nav follows the site's flow, top to bottom: the homepage hero, its How it works reel,
 // then the survey, then the community wall.
-export const SITE_NAME = "BOXTOLGIA";
+export const SITE_NAME = "BOXSTOLGIC";
 
 export type NavLink = { label: string; href: string };
 

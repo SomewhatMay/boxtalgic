@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { localeForRequest, type Locale } from "@/lib/i18n/config";
+import { translate, type TFn } from "@/lib/i18n/translate";
 import type { Box, Candle, Recipe, Spice, Stamp } from "@/lib/types";
 import { mockBox } from "@/lib/mockBox";
 import { commonsThumb, fonts, wrap } from "../helpers";
@@ -43,19 +45,21 @@ function stock(c: Ink, color: string) {
   }
 }
 
-function cached<T extends object, V>(make: (data: T) => V) {
-  const cache = new WeakMap<T, V>();
-  return (data: T) => {
-    let value = cache.get(data);
+function cached<T extends object, V>(make: (data: T, t: TFn) => V) {
+  const cache = new WeakMap<T, Map<Locale, V>>();
+  return (data: T, locale: Locale) => {
+    const variants = cache.get(data) ?? new Map<Locale, V>();
+    let value = variants.get(locale);
     if (value === undefined) {
-      value = make(data);
-      cache.set(data, value);
+      value = make(data, (key, vars) => translate(locale, key, vars));
+      variants.set(locale, value);
+      cache.set(data, variants);
     }
     return value;
   };
 }
 
-export const recipePrint = cached((r: Recipe) =>
+export const recipePrint = cached((r: Recipe, t) =>
   print(768, 1024, (c) => {
     const f = fonts(),
       ink = "#263d36",
@@ -64,9 +68,9 @@ export const recipePrint = cached((r: Recipe) =>
     c.fillStyle = ink;
     c.fillRect(35, 33, 698, 8);
     c.font = `23px ${f.mono}`;
-    c.fillText("BOXTALGIC  /  RECIPE FILE", 43, 80);
+    c.fillText("BOXSTOLGIC", 43, 80);
     c.textAlign = "right";
-    c.fillText("Nº 01", 724, 80);
+    c.fillText(t("box.canvas.recipeHeader"), 724, 80);
     c.textAlign = "left";
     c.font = `86px ${f.serif}`;
     const title = wrap(c, r.title, 670).slice(0, 3);
@@ -81,14 +85,14 @@ export const recipePrint = cached((r: Recipe) =>
       y += 42;
       c.fillStyle = ink;
     }
-    heading("INGREDIENTS");
+    heading(t("box.canvas.youllNeed"));
     c.font = `34px ${f.serif}`;
     r.ingredientsToBuy.slice(0, 4).forEach((item) => {
       c.fillText("·  " + item, 47, y, 670);
       y += 42;
     });
     y += 7;
-    heading("METHOD");
+    heading(t("panel.method").toUpperCase());
     for (const [i, step] of r.steps.entries()) {
       if (y > 907) break;
       c.font = `22px ${f.mono}`;
@@ -105,11 +109,11 @@ export const recipePrint = cached((r: Recipe) =>
     }
     c.fillRect(42, 946, 682, 2);
     c.font = `26px ${f.serif}`;
-    c.fillText("boxtalgic", 43, 985);
+    c.fillText("boxstolgic", 43, 985);
   }),
 );
 
-function label(title: string, footer: string, candle: boolean) {
+function label(title: string, footer: string, candle: boolean, t: TFn) {
   return print(512, 290, (c) => {
     const f = fonts();
     stock(c, candle ? "#f7eeda" : "#d9b781");
@@ -118,7 +122,7 @@ function label(title: string, footer: string, candle: boolean) {
     c.strokeRect(12, 12, 488, 266);
     c.textAlign = "center";
     c.font = `21px ${f.mono}`;
-    c.fillText(candle ? "BOXTALGIC   /   SOY WAX" : "BOXTALGIC   /   PANTRY", 256, 53);
+    c.fillText(t(candle ? "box.canvas.soy" : "box.canvas.pantry"), 256, 53);
     c.fillRect(220, 73, 72, 2);
     c.font = `61px ${f.serif}`;
     const lines = wrap(c, title, 454).slice(0, 2);
@@ -127,8 +131,8 @@ function label(title: string, footer: string, candle: boolean) {
     c.fillText(footer.toUpperCase(), 256, 251, 445);
   });
 }
-export const spiceLabel = cached((s: Spice) => label(s.name, s.amount, false));
-export const candleLabel = cached((c: Candle) => label(c.name, c.notes.base.join(" · "), true));
+export const spiceLabel = cached((s: Spice, t) => label(s.name, s.amount, false, t));
+export const candleLabel = cached((c: Candle, t) => label(c.name, c.notes.base.join(" · "), true, t));
 
 let grain: THREE.CanvasTexture | undefined;
 export function grainMap() {
@@ -147,7 +151,7 @@ export function grainMap() {
   ));
 }
 
-export const stampPrint = cached((stamp: Stamp) => {
+export const stampPrint = cached((stamp: Stamp, t) => {
   let scan: HTMLImageElement | undefined;
   const state = { aspect: 0.84, texture: print(640, 760, draw), ready: Promise.resolve() };
   function draw(c: Ink) {
@@ -163,7 +167,7 @@ export const stampPrint = cached((stamp: Stamp) => {
     c.strokeRect(38, 38, 564, 684);
     c.textAlign = "center";
     c.font = `31px ${f.mono}`;
-    c.fillText("P O S T A G E", 320, 107);
+    c.fillText(t("box.canvas.postage"), 320, 107);
     // Engraved landscape for unavailable scans.
     c.save();
     c.beginPath();
@@ -218,8 +222,9 @@ export const stampPrint = cached((stamp: Stamp) => {
 export function preloadArtefactAssets(box: Box = mockBox) {
   if (typeof document === "undefined") return;
   grainMap();
-  recipePrint(box.recipe);
-  candleLabel(box.candle);
-  box.spices.slice(0, 3).forEach(spiceLabel);
-  return Promise.all(box.stamps.map((s) => stampPrint(s).ready)).then(() => {});
+  const { locale } = localeForRequest();
+  recipePrint(box.recipe, locale);
+  candleLabel(box.candle, locale);
+  box.spices.slice(0, 3).forEach(s => spiceLabel(s, locale));
+  return Promise.all(box.stamps.map((s) => stampPrint(s, locale).ready)).then(() => {});
 }

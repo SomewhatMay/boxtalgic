@@ -51,7 +51,7 @@ export const ur: Record<DictKey, string> = {
   "loader.status.candle": "آپ کی موم بتی ڈھالی جا رہی ہے…",
   "loader.status.folding": "ڈبہ تہہ کیا جا رہا ہے…",
   "loader.status.recipe": "آپ کا ترکیب کارڈ لکھا جا رہا ہے…",
-  "loader.postmark": "{place} · BOXTALGIC · احتیاط سے ارسال کیا گیا · ",
+  "loader.postmark": "{place} · BOXSTOLGIC · احتیاط سے ارسال کیا گیا · ",
   "loader.postmarkFallback": "گھر",
 
   "map.locating": "مقام تلاش ہو رہا ہے…",
@@ -75,7 +75,7 @@ export const ur: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "ترکیب · N° 01",
   "box.canvas.youllNeed": "درکار اشیاء",
   "box.canvas.postage": "ڈاک محصول",
-  "box.canvas.candle": "BOXTALGIC · موم بتی",
+  "box.canvas.candle": "BOXSTOLGIC · موم بتی",
   "box.canvas.home": "گھر کا ایک ڈبہ · {place}",
   "box.canvas.handle": "احتیاط سے سنبھالیں · اس میں یادیں ہیں",
   "box.canvas.thisSideUp": "یہ طرف اوپر ↑",
@@ -151,4 +151,25 @@ export const ur: Record<DictKey, string> = {
   "dictation.unavailable": "اس براؤزر میں آواز سے لکھنا دستیاب نہیں — Chrome یا Edge آزمائیں، یا ٹائپ کریں۔",
   "map.unavailable": "نقشہ دستیاب نہیں — بس جگہ کا نام لکھ دیں",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "اپنا پکوان چنیں",
+  "box.opening": "آپ کا ڈبہ کھل رہا ہے",
+  "box.canvas.soy": "BOXSTOLGIC / سویا موم",
+  "box.canvas.pantry": "BOXSTOLGIC / مصالحہ گھر",
+  // box-scene
+  "box.tapToOpen": "کھولنے کے لیے تھپتھپائیں",
+  // box-panel
+  "panel.choose.scent": "کوئی اور خوشبو چنیں",
+  "panel.choose.dish": "کوئی اور پکوان چنیں",
+  "panel.choose.scentSearchLabel": "خوشبوئیں تلاش کریں",
+  "panel.choose.dishSearchLabel": "پکوان تلاش کریں",
+  "panel.choose.scentPlaceholder": "خوشبوئیں تلاش کریں — مثلاً چنبیلی، بارش، دیودار",
+  "panel.choose.dishPlaceholder": "پکوان تلاش کریں — مثلاً بن، گریوی، پاپریکا",
+  "panel.choose.recommended": "آپ کے لیے تجویز کردہ",
+  "panel.choose.ourScents": "ہماری خوشبوئیں",
+  "panel.choose.noScents": "کوئی خوشبو نہیں ملی",
+  "panel.choose.noDishes": "کوئی پکوان نہیں ملا",
+  "panel.choose.scentUpdated": "خوشبو بدل دی گئی",
+  "panel.choose.dishUpdated": "پکوان بدل دیا گیا",
+  "panel.choose.clear": "تلاش صاف کریں",
 };

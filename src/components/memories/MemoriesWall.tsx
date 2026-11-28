@@ -1,5 +1,6 @@
 "use client";
 import { LanguagePicker } from "@/components/i18n/LanguagePicker";
+import { SITE_NAME } from "@/components/site/nav";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -23,7 +24,7 @@ export function MemoriesWall() {
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <header className="flex items-center justify-between border-b border-rule px-4 py-6 md:px-8">
         <Link href="/" className="font-serif text-[28px] leading-none">
-          boxtalgic
+          {SITE_NAME}
         </Link>
         <div className="flex items-center gap-4">
           <span className="label hidden text-muted sm:inline">{MEMORY_POSTS.length} memories</span>
@@ -36,7 +37,7 @@ export function MemoriesWall() {
         <h1 className="mt-5 font-serif text-[52px] leading-[0.95] md:text-[96px]">
           Tables set <em className="italic">far from home</em>
         </h1>
-        <p className="mt-6 max-w-[520px] text-[15px] leading-[1.6] text-muted">
+        <p className="mt-6 max-w-[520px] text-[16px] leading-[1.6] text-muted">
           Eighteen notes from people who opened a box and, for a minute, were back in a kitchen far away.
         </p>
 

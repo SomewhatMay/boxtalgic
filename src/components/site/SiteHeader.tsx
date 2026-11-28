@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MobileMenu } from "./MobileMenu";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { HOW_IT_WORKS_ID, NAV_LINKS, SITE_NAME, isActive, scrollOnHome } from "./nav";
 
 /** Fixed top bar (Figma "Top bar" 28:10). Hairline appears once the page scrolls. */
@@ -37,9 +36,6 @@ export function SiteHeader() {
     >
       {/* Desktop: centred wordmark over a 6-cell nav. */}
       <div className="relative hidden md:flex flex-col items-center gap-4 px-8 pt-5">
-        <div className="absolute end-8 top-5">
-          <LanguagePicker />
-        </div>
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>
@@ -71,7 +67,6 @@ export function SiteHeader() {
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>
-        <LanguagePicker className="ms-auto me-2" />
         <button
           type="button"
           className="label h-11 px-2 -mr-2"

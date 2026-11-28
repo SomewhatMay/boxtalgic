@@ -46,7 +46,7 @@ export function FilmFrame({ frame, className = "", sizes = "540px", hoverReveal 
       {!frame.src && (
         <p
           aria-hidden
-          className="absolute left-[3.7%] bottom-[5.5%] font-mono text-[11px] tracking-[0.08em] whitespace-nowrap text-film-label/80"
+          className="absolute left-[3.7%] bottom-[5.5%] font-mono text-[16px] tracking-[0.08em] whitespace-nowrap text-film-label/80"
         >
           {frame.slotLabel}
         </p>
