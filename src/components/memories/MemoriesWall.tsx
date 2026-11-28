@@ -14,21 +14,24 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "stamp", label: "STAMPS" },
 ];
 
+// Only posts with a photo make it onto the polaroid wall.
+const PHOTO_POSTS = MEMORY_POSTS.filter((p) => p.image);
+
 export function MemoriesWall() {
   const [filter, setFilter] = useState<Filter>("all");
-  const posts = filter === "all" ? MEMORY_POSTS : MEMORY_POSTS.filter((p) => p.kind === filter);
+  const posts = filter === "all" ? PHOTO_POSTS : PHOTO_POSTS.filter((p) => p.kind === filter);
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader position="sticky" />
 
       <section className="px-4 pt-16 pb-12 md:px-8 md:pt-24">
-        <p className="label text-muted">MEMORIES · {MEMORY_POSTS.length}</p>
+        <p className="label text-muted">MEMORIES · {PHOTO_POSTS.length}</p>
         <h1 className="mt-5 font-serif text-[52px] leading-[0.95] md:text-[96px]">
           Tables set <em className="italic">far from home</em>
         </h1>
         <p className="mt-6 max-w-[520px] text-[16px] leading-[1.6] text-muted">
-          Eighteen notes from people who opened a box and, for a minute, were back in a kitchen far away.
+          Notes from people who opened a box and, for a minute, were back in a kitchen far away.
         </p>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-4">
@@ -59,12 +62,11 @@ export function MemoriesWall() {
           <button type="button" disabled className="btn pointer-events-none opacity-40">
             SHARE YOUR BOX
           </button>
-          <span className="label text-muted">Coming soon. Posting opens with your next box.</span>
         </div>
       </section>
 
-      <main className="flex-1 px-4 pb-24 md:px-8">
-        <div className="columns-1 gap-8 md:columns-3 xl:columns-4">
+      <main className="flex-1 overflow-x-clip px-4 pt-4 pb-24 md:px-8">
+        <div className="columns-1 gap-10 px-2 md:columns-2 lg:columns-3 xl:columns-4">
           {posts.map((post, i) => (
             <PostCard key={post.id} post={post} index={i} />
           ))}
