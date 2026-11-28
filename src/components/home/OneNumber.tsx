@@ -5,7 +5,7 @@ export function OneNumber() {
       <p className="max-w-[900px] text-center font-serif text-[clamp(36px,3.889vw,56px)] leading-[1.1]">
         70% of the photos we take are never seen again.
       </p>
-      <p className="font-mono text-[11px] tracking-[0.04em] text-muted">SOURCE: [ADD CITATION]</p>
+      <p className="font-mono text-[16px] tracking-[0.04em] text-muted">SOURCE: [ADD CITATION]</p>
     </section>
   );
 }

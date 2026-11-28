@@ -11,6 +11,7 @@ const PERF_TOP_ROW_START_X = 314; // the curled leader has no top perforations b
 const PERF_TILE =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='rgba(0,0,0,0.22)'/><stop offset='0.17' stop-color='rgba(0,0,0,0)'/></linearGradient></defs><rect width='22' height='30' rx='4' fill='white'/><rect width='22' height='30' rx='4' fill='url(%23s)'/></svg>\")";
 
+// Edge print is part of the film graphic (whole strip is aria-hidden): exempt from the 16px text minimum.
 const EDGE = "absolute font-mono whitespace-nowrap";
 
 /** Static strip artwork; memoised so scroll-driven state never re-renders it. */

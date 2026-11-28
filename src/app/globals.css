@@ -24,8 +24,11 @@
   --font-sans: var(--font-montserrat), system-ui, sans-serif; /* body */
 }
 
+/* Site rule: no text renders below 16px. Film-strip edge print is graphic, aria-hidden. */
 body {
-  background: var(--color-paper);
+  background-color: var(--color-paper);
+  /* Faint 1px vertical rules every 64px (#000 at 4%). */
+  background-image: repeating-linear-gradient(to right, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 64px);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -33,8 +36,8 @@ body {
 /* Uppercase Courier label: nav items, meta lines, button text. */
 @utility label {
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 15px;
+  font-size: 16px;
+  line-height: 1.25;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -48,7 +51,7 @@ body {
   padding: 0 32px;
   border: 1px solid var(--color-ink);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   transition: background 300ms var(--ease-out-soft), color 300ms var(--ease-out-soft);

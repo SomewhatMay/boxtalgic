@@ -42,6 +42,7 @@ export function FilmFrame({ frame, className = "", sizes = "540px", hoverReveal 
         <div aria-hidden className="absolute inset-0" style={{ backgroundImage: GRADED_PLACEHOLDER }} />
       )}
       <div aria-hidden className="absolute inset-0" style={{ backgroundImage: overlays }} />
+      {/* Slot label: design placeholder printed on the frame graphic (aria-hidden), gone once a photo is set. */}
       {!frame.src && (
         <p
           aria-hidden
