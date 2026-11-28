@@ -1,0 +1,169 @@
+"use client";
+import { motion } from "framer-motion";
+import { useState, type ReactNode } from "react";
+import type { Box } from "@/lib/types";
+import type { Item } from "./helpers";
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h3 className="label text-muted">{title}</h3>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function Rows({ items }: { items: string[] }) {
+  return (
+    <ul className="border-t border-rule">
+      {items.map((it, i) => (
+        <li key={i} className="border-b border-rule py-3 text-[15px] leading-snug">
+          {it}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StampImage({ src, alt }: { src?: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="border border-rule bg-linen p-6">
+      {src && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={alt} onError={() => setFailed(true)} className="mx-auto max-h-[46vh] w-auto object-contain shadow-[0_1px_0_#dadad6]" />
+      ) : (
+        <div className="grid aspect-[4/5] place-items-center bg-fog">
+          <span className="label text-muted">Stamp image unavailable</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Body({ box, item }: { box: Box; item: Item }) {
+  switch (item.kind) {
+    case "recipe": {
+      const r = box.recipe;
+      return (
+        <>
+          <h2 className="font-serif text-[44px] leading-[1.02]">{r.title}</h2>
+          <p className="mt-5 font-serif text-[22px] italic leading-snug text-ink/80">{r.story}</p>
+          <Section title="To buy before it arrives">
+            <Rows items={r.ingredientsToBuy} />
+          </Section>
+          <Section title="Equipment">
+            <Rows items={r.equipment} />
+          </Section>
+          <Section title="Method">
+            <ol className="border-t border-rule">
+              {r.steps.map((s, i) => (
+                <li key={i} className="grid grid-cols-[40px_1fr] border-b border-rule py-4 text-[15px] leading-relaxed">
+                  <span className="label pt-[3px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        </>
+      );
+    }
+    case "spices":
+      return (
+        <>
+          <h2 className="font-serif text-[44px] leading-[1.02]">The spice tins</h2>
+          <p className="mt-5 font-serif text-[22px] italic leading-snug text-ink/80">Measured for this box, sealed for the trip.</p>
+          <ul className="mt-10 border-t border-rule">
+            {box.spices.map((s, i) => (
+              <li key={i} className="border-b border-rule py-5">
+                <div className="flex items-baseline justify-between gap-6">
+                  <span className="font-serif text-[26px] leading-tight">{s.name}</span>
+                  <span className="label shrink-0 text-muted">{s.amount}</span>
+                </div>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{s.why}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    case "stamp": {
+      const s = box.stamps[item.stampIndex ?? 0];
+      return (
+        <>
+          <StampImage src={s.imageUrl} alt={s.title} />
+          <h2 className="mt-8 font-serif text-[40px] leading-[1.05]">{s.title}</h2>
+          <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{s.description}</p>
+          {s.sourceUrl && (
+            <a href={s.sourceUrl} target="_blank" rel="noreferrer" className="label mt-8 inline-block border-b border-ink/40 pb-0.5 text-muted hover:text-ink">
+              Source · Wikimedia Commons ↗
+            </a>
+          )}
+        </>
+      );
+    }
+    case "candle": {
+      const c = box.candle;
+      const notes: [string, string[]][] = [
+        ["Top", c.notes.top],
+        ["Heart", c.notes.heart],
+        ["Base", c.notes.base],
+      ];
+      return (
+        <>
+          <h2 className="font-serif text-[44px] leading-[1.02]">{c.name}</h2>
+          <p className="mt-5 font-serif text-[22px] italic leading-snug text-ink/80">{c.description}</p>
+          <Section title="Notes">
+            <dl className="border-t border-rule">
+              {notes.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[88px_1fr] items-baseline border-b border-rule py-4">
+                  <dt className="label text-muted">{k}</dt>
+                  <dd className="font-serif text-[22px] italic leading-snug">{v.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+          <p className="label mt-10 text-muted">Soy wax · cotton wick · ~40 hour burn</p>
+        </>
+      );
+    }
+  }
+}
+
+export function FocusPanel({ box, item, index, total, onClose }: { box: Box; item: Item; index: number; total: number; onClose: () => void }) {
+  return (
+    <motion.aside
+      key="panel"
+      initial={{ opacity: 0, x: 48 }}
+      animate={{ opacity: 1, x: 0, transition: { duration: 0.6, ease, delay: 0.15 } }}
+      exit={{ opacity: 0, x: 32, transition: { duration: 0.3, ease } }}
+      className="fixed inset-x-0 bottom-0 z-30 h-[58vh] border-t border-rule bg-paper text-ink md:inset-x-auto md:right-0 md:top-0 md:h-full md:w-[min(480px,45vw)] md:border-l md:border-t-0"
+      role="dialog"
+      aria-label={item.label}
+    >
+      <button
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-4 top-4 z-10 grid size-11 place-items-center border border-ink bg-paper transition-colors hover:bg-ink hover:text-paper md:right-8 md:top-8"
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.2">
+          <path d="M1 1l12 12M13 1L1 13" />
+        </svg>
+      </button>
+      <motion.div
+        key={item.id}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease, delay: 0.3 } }}
+        className="h-full overflow-y-auto px-8 pb-16 pt-8 md:px-10 md:pt-10"
+      >
+        <p className="label text-muted">
+          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} — {item.label}
+        </p>
+        <div className="mt-8 pr-2">
+          <Body box={box} item={item} />
+        </div>
+      </motion.div>
+    </motion.aside>
+  );
+}

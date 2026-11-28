@@ -1,4 +1,9 @@
-// 3D box opening + floating artefacts (react-three-fiber). Not built yet.
+import type { Metadata } from "next";
+import BoxClient from "@/components/box/BoxClient";
+
+export const metadata: Metadata = { title: "Your box · boxtalgic" };
+
+// 3D box opening + floating artefacts. Scene lives in src/components/box/.
 export default function BoxPage() {
-  return <main className="min-h-screen grid place-items-center">Box reveal — coming soon</main>;
+  return <BoxClient />;
 }
