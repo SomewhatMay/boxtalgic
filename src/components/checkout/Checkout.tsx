@@ -1,4 +1,5 @@
 "use client";
+import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -90,11 +91,14 @@ export default function Checkout() {
         <Link href="/" className="font-serif text-[30px] leading-none">
           boxtalgic
         </Link>
-        {!placed && (
-          <Link href="/box" className="label pt-2 text-muted hover:text-ink">
-            ← Back to your box
-          </Link>
-        )}
+        <div className="flex items-start gap-6">
+          {!placed && (
+            <Link href="/box" className="label pt-2 text-muted hover:text-ink">
+              ← Back to your box
+            </Link>
+          )}
+          <LanguagePicker />
+        </div>
       </header>
 
       <AnimatePresence mode="wait">

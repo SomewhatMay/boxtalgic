@@ -1,4 +1,5 @@
 "use client";
+import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -64,6 +65,7 @@ export default function BoxReveal() {
         >
           Your box · {box.place}
         </motion.p>
+        <LanguagePicker className="pointer-events-auto sm:order-last" />
       </header>
 
       {/* summary + hint */}

@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { LOCALES, LOCALE_META } from "@/lib/i18n/config";
 import { useLocale, useT } from "./I18nProvider";
 
-// Compact dropdown, fixed top-end: shows the current language; opens a small square-cornered menu.
-export function LanguagePicker() {
+// Compact dropdown, placed inline inside each page header (never floats over content).
+export function LanguagePicker({ className = "" }: { className?: string }) {
   const { locale, setLocale } = useLocale();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -34,14 +34,14 @@ export function LanguagePicker() {
   const current = LOCALE_META[locale];
 
   return (
-    <div ref={root} className="label fixed end-4 top-2 z-50 sm:end-8">
+    <div ref={root} className={`label relative z-50 ${className}`}>
       <button
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("language.label")}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 border border-transparent bg-paper/80 px-2 py-1 text-ink backdrop-blur transition-colors hover:border-rule"
+        className="flex items-center gap-2 border border-transparent px-2 py-1 transition-colors hover:border-current"
       >
         <span lang={current.htmlLang}>{current.short}</span>
         <motion.span aria-hidden animate={{ rotate: open ? 180 : 0 }} className="inline-block text-muted">
@@ -57,7 +57,7 @@ export function LanguagePicker() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.16 }}
-            className="absolute end-0 mt-1 min-w-44 border border-ink bg-paper py-1 normal-case"
+            className="absolute end-0 mt-1 min-w-44 border border-ink bg-paper py-1 text-ink normal-case"
           >
             {LOCALES.map((code) => {
               const meta = LOCALE_META[code];

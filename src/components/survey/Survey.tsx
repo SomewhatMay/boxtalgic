@@ -1,4 +1,5 @@
 "use client";
+import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -46,6 +47,7 @@ export function Survey() {
           boxtalgic
         </Link>
         <div className="flex items-center gap-6">
+          <LanguagePicker />
           <div className="hidden gap-1.5 sm:flex" aria-hidden>
             {QUESTIONS.map((_, i) => (
               <span key={i} className="relative h-px w-8 bg-rule">

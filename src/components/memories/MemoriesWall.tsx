@@ -1,4 +1,5 @@
 "use client";
+import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -24,7 +25,10 @@ export function MemoriesWall() {
         <Link href="/" className="font-serif text-[28px] leading-none">
           boxtalgic
         </Link>
-        <span className="label text-muted">{MEMORY_POSTS.length} memories</span>
+        <div className="flex items-center gap-4">
+          <span className="label hidden text-muted sm:inline">{MEMORY_POSTS.length} memories</span>
+          <LanguagePicker />
+        </div>
       </header>
 
       <section className="px-4 pt-16 pb-12 md:px-8 md:pt-24">
