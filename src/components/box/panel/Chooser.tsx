@@ -51,12 +51,12 @@ function Row({ o }: { o: ChooserOption }) {
             {o.selected && <span className="label shrink-0 text-ink">{t("options.selected")}</span>}
           </span>
           {o.notes && (
-            <span dir="auto" className="mt-1.5 block font-mono text-[15px] leading-[1.35] tracking-[0.02em] text-ink/60 [font-variant-caps:all-small-caps]">
+            <span dir="auto" className="mt-1.5 block rtl:text-right font-mono text-[15px] leading-[1.35] tracking-[0.02em] text-ink/60 [font-variant-caps:all-small-caps]">
               {o.notes}
             </span>
           )}
           {o.meta && (
-            <span dir="auto" className="mt-1.5 block text-[14px] leading-snug text-ink/75">
+            <span dir="auto" className="mt-1.5 block text-[14px] rtl:text-right leading-snug text-ink/75">
               {o.meta}
             </span>
           )}
