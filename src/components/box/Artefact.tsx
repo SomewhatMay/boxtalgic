@@ -18,10 +18,11 @@ function focusPoint(camera: THREE.Camera, size: { width: number; height: number 
   const mobile = size.width < 768;
   const panelPx = Math.min(480, size.width * 0.45);
   const x = mobile ? 0 : (rtl ? 1 : -1) * (panelPx / size.width / 2) * vw;
-  const y = mobile ? vh * 0.29 : 0;
+  // mobile: the panel covers the lower ~58%, so the item sits small in the band above it
+  const y = mobile ? vh * 0.25 : 0;
   out.set(x, y, -FOCUS_DIST);
   camera.localToWorld(out);
-  return mobile ? 0.62 : 1;
+  return mobile ? 0.42 : 1;
 }
 
 type Props = {

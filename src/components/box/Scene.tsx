@@ -59,9 +59,10 @@ function CameraRig({ focused }: { focused: boolean }) {
     const cam = state.camera;
     const portrait = isPortrait(size);
     const dolly = Math.exp(-time.current * 0.8);
-    const baseZ = portrait ? 15 - 6 * dolly : landscapeDist(size) - 2.3 * dolly;
+    // portrait: the closed box must fit the narrow frame, so the dolly is shallower
+    const baseZ = portrait ? 15 - 2.6 * dolly : landscapeDist(size) - 2.3 * dolly;
     const baseY = portrait ? 3.4 : 2.9;
-    const px = focused ? 0 : 1.15 + dolly * 1.85 + state.pointer.x * 0.35;
+    const px = focused ? 0 : portrait ? 0.5 + dolly * 0.9 + state.pointer.x * 0.2 : 1.15 + dolly * 1.85 + state.pointer.x * 0.35;
     const py = focused ? 0 : state.pointer.y * 0.18;
     cam.position.x = THREE.MathUtils.damp(cam.position.x, px, 2, dt);
     cam.position.y = THREE.MathUtils.damp(cam.position.y, baseY + py, 2, dt);
@@ -78,8 +79,14 @@ function Atmosphere() {
   const key = useRef<THREE.DirectionalLight>(null);
   const rim = useRef<THREE.DirectionalLight>(null);
   const time = useRevealTime();
-  useFrame(({ scene }) => {
+  useFrame(({ scene, camera }) => {
     const t = time.current;
+    if (scene.fog instanceof THREE.Fog) {
+      // fog only fades the far tabletop; keep it behind the box at any camera distance
+      const d = camera.position.length();
+      scene.fog.near = d + 1;
+      scene.fog.far = d + 13;
+    }
     // Light floods out of the lid fast (warm white), then settles to linen.
     const lit = THREE.MathUtils.smoothstep(t, 0.06, 0.32);
     const flash = lit * (1 - THREE.MathUtils.smoothstep(t, 0.55, 1.7));
@@ -132,7 +139,7 @@ function useSlots(n: number) {
       const j = row === 0 ? i : i - top;
       const span = Math.min(4.2, vw * 0.6);
       const xn = count === 1 ? 0 : (j / (count - 1)) * 2 - 1;
-      slots.push(new THREE.Vector3((xn * span) / 2, row === 0 ? 5.1 : 3.55, 0.1));
+      slots.push(new THREE.Vector3((xn * span) / 2, row === 0 ? 4.98 : 3.55, 0.1));
     }
     return { slots, itemScale: 0.72 };
   }, [n, size]);
