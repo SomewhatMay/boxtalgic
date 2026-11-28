@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { computeLayout, type ReelLayout } from "@/components/home/fisheye-reel/config";
 import type { ReelController } from "@/components/home/fisheye-reel/FisheyeCanvas";
+import { preloadPhotos } from "@/components/home/fisheye-reel/textures";
 import { useReelInput } from "@/components/home/fisheye-reel/useReelInput";
 import type { ReelFrame as GLFrame } from "@/lib/reel";
 import { useReduceMotion } from "@/lib/motionPreference";
@@ -15,7 +16,8 @@ import { useProjectorSound } from "./useProjectorSound";
 // The curved ("fishbowl") film loop is the team's WebGL reel (components/home/fisheye-reel).
 // Here the page scroll drives it directly: one scroll position -> one film position -> one caption,
 // so the photos and the words can never drift apart.
-const FisheyeCanvas = dynamic(() => import("@/components/home/fisheye-reel/FisheyeCanvas"), { ssr: false });
+const loadCanvas = () => import("@/components/home/fisheye-reel/FisheyeCanvas");
+const FisheyeCanvas = dynamic(loadCanvas, { ssr: false });
 
 const GL_FRAMES: readonly GLFrame[] = frames.map((f) => ({ slotLabel: "", src: f.src, alt: f.alt, lightLeak: f.leak }));
 const SCREENS_PER_FRAME = 0.5; // scroll length per photo, in screen heights
@@ -34,6 +36,13 @@ export default function CurvedReel() {
   const reduce = useReduceMotion();
   const pinned = !mobile && !reduce;
   const sound = useProjectorSound(!reduce);
+
+  // Preload as soon as the homepage mounts: the photos download + decode and the 3D chunk loads
+  // while the visitor reads the hero, so the reel is ready (no lag) by the time they scroll to it.
+  useEffect(() => {
+    preloadPhotos(frames.map((f) => f.src));
+    void loadCanvas();
+  }, []);
 
   useEffect(() => {
     const check = () => setMobile(window.innerWidth < 768);
@@ -84,20 +93,31 @@ export default function CurvedReel() {
     const length = layout.span * (frames.length - 1);
     let shown = Math.min(1, scrollYProgress.get() / REEL_END) * length;
     let raf = 0;
+    // Runs only while the film is catching up with the scroll position; stops once settled and
+    // restarts on the next scroll (an always-on loop kept the canvas redrawing at 60fps when idle).
     const tick = () => {
+      raf = 0;
       const goal = Math.min(1, scrollYProgress.get() / REEL_END) * length;
       shown += (goal - shown) * SMOOTH;
-      if (Math.abs(goal - shown) < 0.5) shown = goal;
+      const settled = Math.abs(goal - shown) < 0.5;
+      if (settled) shown = goal;
       c.target = shown;
       c.current = shown;
       c.invalidate();
       sound.onMove(shown);
       const i = Math.min(frames.length - 1, Math.max(0, Math.round(shown / layout.span)));
       setActive((prev) => (prev === i ? prev : i));
-      raf = requestAnimationFrame(tick);
+      if (!settled) raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    wake();
+    const unsubscribe = scrollYProgress.on("change", wake);
+    return () => {
+      unsubscribe();
+      cancelAnimationFrame(raf);
+    };
   }, [pinned, layout, inView, scrollYProgress, sound]);
 
   // Mobile / reduced motion: swipe, drag or arrow keys (the team's input hook).
