@@ -28,8 +28,6 @@
 /* Site rule: no text renders below 16px. Film-strip edge print is graphic, aria-hidden. */
 body {
   background-color: var(--color-paper);
-  /* Faint 1px vertical rules every 64px (#000 at 4%). */
-  background-image: repeating-linear-gradient(to right, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 64px);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }

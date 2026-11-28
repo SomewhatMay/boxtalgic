@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { HeroMeta } from "./HeroMeta";
-import { ScrollCue } from "./ScrollCue";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const LINES = [
@@ -35,7 +34,6 @@ export function Hero() {
       <Link href="/survey" className="btn mt-16 self-start">
         BEGIN ▸
       </Link>
-      <ScrollCue />
     </section>
   );
 }

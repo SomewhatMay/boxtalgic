@@ -1,19 +1,18 @@
-import { ClosingCTA } from "@/components/home/ClosingCTA";
 import { Hero } from "@/components/home/Hero";
-import ProjectorReel from "@/components/home/projector-reel/ProjectorReel";
+import CurvedReel from "@/components/home/projector-reel/CurvedReel";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 
-// Figma "Homepage" (28:9). "How it works" is the scroll-driven projector reel.
-// (The earlier film-reel/ and fisheye-reel/ versions are kept in components/home but not used here.)
+// Figma "Homepage" (28:9). "How it works" is the curved film reel (projector-reel/CurvedReel),
+// which ends with the "Curate your box" call to action (replaces ClosingCTA).
+// (fisheye-reel/ provides the 3D canvas; the earlier film-reel/ version is kept but unused.)
 export default function Home() {
   return (
     <>
       <SiteHeader />
       <main className="flex flex-col gap-40">
         <Hero />
-        <ProjectorReel />
-        <ClosingCTA />
+        <CurvedReel />
       </main>
       <div className="mt-40">
         <SiteFooter />
