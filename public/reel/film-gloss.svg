@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="6640" height="488" viewBox="0 0 6640 488" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Gloss" style="mix-blend-mode:screen">
+<path d="M0 250C90 236 170 170 230 80C252 44 268 14 290 0H6640V488H0V250Z" fill="url(#paint0_linear_0_94)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_94" x1="3320" y1="0" x2="3320" y2="488" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.1"/>
+<stop offset="0.22" stop-color="white" stop-opacity="0"/>
+<stop offset="0.8" stop-color="white" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFE6CC" stop-opacity="0.05"/>
+</linearGradient>
+</defs>
+</svg>
