@@ -5,20 +5,29 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MobileMenu } from "./MobileMenu";
 import { LanguagePicker } from "@/components/i18n/LanguagePicker";
-import { NAV_LINKS, SITE_NAME, isActive } from "./nav";
+import { HOW_IT_WORKS_ID, NAV_LINKS, SITE_NAME, isActive, scrollOnHome } from "./nav";
 
 /** Fixed top bar (Figma "Top bar" 28:10). Hairline appears once the page scrolls. */
 export function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [inReel, setInReel] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 0);
+      // On the homepage, "How it works" is active while the reel fills the screen.
+      const reel = document.getElementById(HOW_IT_WORKS_ID);
+      const r = reel?.getBoundingClientRect();
+      setInReel(!!r && r.top <= window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
+
+  const current = pathname === "/" && inReel ? `/#${HOW_IT_WORKS_ID}` : pathname;
 
   return (
     <header
@@ -37,10 +46,17 @@ export function SiteHeader() {
         <nav aria-label="Primary" className="w-full">
           <ul className="flex w-full gap-6">
             {NAV_LINKS.map((link) => {
-              const active = isActive(pathname, link.href);
+              const active = isActive(current, link.href);
               return (
                 <li key={link.href} className="flex-1 min-w-0 border-b border-rule pb-2">
-                  <Link href={link.href} aria-current={active ? "page" : undefined} className="label block">
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className="label block"
+                    onClick={(e) => {
+                      if (scrollOnHome(pathname, link.href)) e.preventDefault();
+                    }}
+                  >
                     {active ? `● ${link.label}` : link.label}
                   </Link>
                 </li>
@@ -66,7 +82,7 @@ export function SiteHeader() {
           MENU
         </button>
       </div>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} pathname={pathname} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} pathname={pathname} current={current} />
     </header>
   );
 }

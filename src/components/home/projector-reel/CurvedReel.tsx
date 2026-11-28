@@ -61,6 +61,19 @@ export default function CurvedReel() {
     return () => io.disconnect();
   }, []);
 
+  // Arriving from another page via /#how-it-works: the browser jumps before the page has its full
+  // height, so re-aim at the reel once it's laid out.
+  useEffect(() => {
+    if (window.location.hash !== "#how-it-works") return;
+    const aim = () => sectionRef.current && window.scrollTo(0, sectionRef.current.offsetTop);
+    const r = requestAnimationFrame(aim);
+    const t = setTimeout(aim, 350);
+    return () => {
+      cancelAnimationFrame(r);
+      clearTimeout(t);
+    };
+  }, []);
+
   // Page scroll through the pinned section (0 → 1).
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
 

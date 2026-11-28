@@ -1,7 +1,6 @@
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "How it works" };
-
+// "How it works" lives on the homepage as the film reel; keep this URL working.
 export default function HowItWorksPage() {
-  return <PlaceholderPage title="How it works" />;
+  redirect("/#how-it-works");
 }

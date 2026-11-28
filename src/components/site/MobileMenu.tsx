@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
-import { NAV_LINKS, SITE_NAME, isActive } from "./nav";
+import { NAV_LINKS, SITE_NAME, isActive, scrollOnHome } from "./nav";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-type Props = { open: boolean; onClose: () => void; pathname: string };
+type Props = { open: boolean; onClose: () => void; pathname: string; current: string };
 
 /** Full-screen white overlay with stacked serif links (<768px). */
-export function MobileMenu({ open, onClose, pathname }: Props) {
+export function MobileMenu({ open, onClose, pathname, current }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,12 +54,19 @@ export function MobileMenu({ open, onClose, pathname }: Props) {
           <nav aria-label="Primary" className="mt-10">
             <ul className="flex flex-col gap-4">
               {NAV_LINKS.map((link) => {
-                const active = isActive(pathname, link.href);
+                const active = isActive(current, link.href);
                 return (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      onClick={onClose}
+                      onClick={(e) => {
+                        onClose();
+                        if (pathname === "/" && (link.href === "/" || link.href.startsWith("/#"))) {
+                          e.preventDefault();
+                          // wait for the menu to close and page scrolling to be restored
+                          requestAnimationFrame(() => requestAnimationFrame(() => scrollOnHome(pathname, link.href)));
+                        }
+                      }}
                       aria-current={active ? "page" : undefined}
                       className="font-serif text-[40px] leading-[1.05]"
                     >
