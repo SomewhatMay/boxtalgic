@@ -28,8 +28,8 @@ function loadStamp(url: string) {
 }
 
 export function prepareBoxAssets(box: Box) {
-  // Model integration: include preloadArtefactAssets() in this readiness barrier.
-  const assets = [document.fonts.ready, ...(box.stamps ?? []).map(s => s.imageUrl ? loadStamp(s.imageUrl) : Promise.resolve())];
+  const models = import("../models/textures").then(({ preloadArtefactAssets }) => preloadArtefactAssets(box));
+  const assets = [document.fonts.ready, models, ...(box.stamps ?? []).map(s => s.imageUrl ? loadStamp(s.imageUrl) : Promise.resolve())];
   return new Promise<void>(resolve => {
     const timeout = window.setTimeout(resolve, 1800);
     Promise.allSettled(assets).then(() => {

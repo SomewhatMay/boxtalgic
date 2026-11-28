@@ -51,6 +51,8 @@ export function DesigningLoader({ answers }: { answers: SurveyAnswers }) {
       if (!res.ok) throw new Error(`design-box ${res.status}`);
       const data: unknown = await res.json();
       if (!isBox(data)) throw new Error("design-box returned an unexpected shape");
+      // Warm the 3D chunk, textures and stamp images while the loader is still up.
+      void import("@/components/box/stage/assets").then(({ prefetchBoxAssets }) => prefetchBoxAssets(data)).catch(() => {});
       return data;
     });
 
