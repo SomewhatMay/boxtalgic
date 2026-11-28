@@ -74,9 +74,10 @@ function Atmosphere() {
   const time = useRevealTime();
   useFrame(({ scene }) => {
     const t = time.current;
-    const lit = THREE.MathUtils.smoothstep(t, 0.12, 0.84);
-    const flash = lit * Math.exp(-Math.max(0, t - 0.5) * 3);
-    bg.current?.copy(LINEN).multiplyScalar(lit).lerp(FLASH, flash);
+    // Light floods out of the lid fast (warm white), then settles to linen.
+    const lit = THREE.MathUtils.smoothstep(t, 0.06, 0.32);
+    const flash = lit * (1 - THREE.MathUtils.smoothstep(t, 0.55, 1.7));
+    bg.current?.copy(LINEN).lerp(FLASH, flash).multiplyScalar(lit);
     if (bg.current && scene.fog instanceof THREE.Fog) scene.fog.color.copy(bg.current);
     if (ambient.current) ambient.current.intensity = 0.7 * lit;
     if (key.current) key.current.intensity = 1.6 * lit + 3.2 * flash;

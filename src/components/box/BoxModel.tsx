@@ -19,6 +19,8 @@ const SKIRT = 0.15;
 const LW = BOX_W + LIP * 2;
 const LD = BOX_D + LIP * 2;
 const OPEN_ANGLE = -1.92; // radians, lid leans back past vertical
+const BAND_X = BOX_W / 2 - 0.19; // belly band sits off-centre, clear of the printed panels
+const BAND_W = 0.17;
 
 const RoundedBoard = extend(RoundedBoxGeometry);
 function Board({ args }: { args: [number, number, number] }) {
@@ -42,17 +44,39 @@ const foldedSheet = tissue();
 function useCardboard() {
   return useMemo(() => {
     const c = document.createElement("canvas");
-    c.width = c.height = 256;
+    const S = 512;
+    c.width = c.height = S;
     const ctx = c.getContext("2d")!;
     ctx.fillStyle = "#c29a70";
-    ctx.fillRect(0, 0, 256, 256);
-    // fibre speckle
-    for (let i = 0; i < 6700; i++) {
-      const x = Math.random() * 256;
-      const y = Math.random() * 256;
+    ctx.fillRect(0, 0, S, S);
+    // soft tonal mottling and a few scuffs (wear), wrapped so the tile repeats cleanly
+    for (let i = 0; i < 18; i++) {
+      const x = Math.random() * S, y = Math.random() * S, r = 40 + Math.random() * 110;
+      const dark = Math.random() > 0.45;
+      for (const [ox, oy] of [[0, 0], [S, 0], [-S, 0], [0, S], [0, -S]]) {
+        const g = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        g.addColorStop(0, dark ? "rgba(110,76,44,0.05)" : "rgba(236,206,165,0.06)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r);
+      }
+    }
+    // fibre speckle and longer recycled-paper fibres
+    for (let i = 0; i < 22000; i++) {
+      const x = Math.random() * S;
+      const y = Math.random() * S;
       const d = Math.random();
-      ctx.fillStyle = d > 0.5 ? `rgba(120,100,70,${0.08 + Math.random() * 0.12})` : `rgba(255,255,255,${0.08 + Math.random() * 0.1})`;
-      ctx.fillRect(x, y, 1 + Math.random() * 5.5, 1);
+      ctx.fillStyle = d > 0.5 ? `rgba(110,86,58,${0.07 + Math.random() * 0.12})` : `rgba(255,244,226,${0.06 + Math.random() * 0.1})`;
+      ctx.fillRect(x, y, 1 + Math.random() * 6, 1);
+    }
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < 260; i++) {
+      const x = Math.random() * S, y = Math.random() * S, a = Math.random() * Math.PI, l = 6 + Math.random() * 16;
+      ctx.strokeStyle = `rgba(${Math.random() > 0.5 ? "90,62,36" : "250,232,205"},${0.12 + Math.random() * 0.14})`;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l);
+      ctx.stroke();
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -70,7 +94,10 @@ function useCardboard() {
     ink.stroke();
     const flute = new THREE.CanvasTexture(edge);
     flute.colorSpace = THREE.SRGBColorSpace;
-    return { outer, inner, flute };
+    const band = new THREE.MeshStandardMaterial({
+      color: "#efe4cf", roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
+    return { outer, inner, flute, band };
   }, []);
 }
 
@@ -100,13 +127,37 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; read
     ink.fillStyle = falloff; ink.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(canvas);
   }, []);
-  const { outer, inner, flute } = useCardboard();
+  const { outer, inner, flute, band } = useCardboard();
   useEffect(() => () => {
-    glow.dispose(); halo.dispose(); flute.dispose(); outer.map?.dispose(); outer.dispose(); inner.dispose();
-  }, [flute, glow, halo, inner, outer]);
+    glow.dispose(); halo.dispose(); flute.dispose(); outer.map?.dispose(); outer.dispose(); inner.dispose(); band.dispose();
+  }, [band, flute, glow, halo, inner, outer]);
   const t = useT();
   const { locale } = useLocale();
   const placeUpper = place.toUpperCase();
+
+  // printed seal on the belly band: brand name running up the band
+  const seal = useCanvasTexture(
+    200,
+    640,
+    (ctx, f, w, h) => {
+      ctx.strokeStyle = "rgba(17,17,17,0.7)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+      ctx.fillStyle = "rgba(17,17,17,0.82)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = `italic 86px ${f.serif}`;
+      ctx.fillText("boxtalgic", 0, -6, h - 80);
+      ctx.restore();
+      ctx.font = `22px ${f.mono}`;
+      ctx.fillText("Nº 01", w / 2, h - 44);
+      ctx.fillText("✦", w / 2, 46);
+    },
+    "seal",
+  );
 
   const front = useCanvasTexture(
     1024,
@@ -213,9 +264,24 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; read
       <mesh position={[-BOX_W / 2 + T / 2, BOX_H / 2, 0]} material={outer}>
         <Board args={[T, BOX_H, BOX_D - 2 * T]} />
       </mesh>
-      <mesh position={[0, BOX_H + 0.001, BOX_D / 2 - T / 2]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[BOX_W - T / 2, T * 0.78]} />
-        <meshStandardMaterial map={flute} roughness={1} />
+      {/* corrugated flute showing on the cut top edge of every wall */}
+      {[[0, BOX_D / 2 - T / 2, 0, BOX_W - T / 2], [0, -BOX_D / 2 + T / 2, 0, BOX_W - T / 2],
+        [BOX_W / 2 - T / 2, 0, Math.PI / 2, BOX_D - T / 2], [-BOX_W / 2 + T / 2, 0, Math.PI / 2, BOX_D - T / 2]].map(([x, z, ry, len], i) => (
+        <mesh key={i} position={[x, BOX_H + 0.001, z]} rotation={[-Math.PI / 2, 0, ry]}>
+          <planeGeometry args={[len, T * 0.78]} />
+          <meshStandardMaterial map={flute} roughness={1} />
+        </mesh>
+      ))}
+      {/* paper belly band: base front/back, continues over the lid when closed */}
+      <mesh position={[BAND_X, BOX_H / 2 - 0.004, BOX_D / 2 + 0.003]} material={band}>
+        <planeGeometry args={[BAND_W, BOX_H - 0.008]} />
+      </mesh>
+      <mesh position={[BAND_X, BOX_H / 2 - 0.004, -BOX_D / 2 - 0.003]} rotation-y={Math.PI} material={band}>
+        <planeGeometry args={[BAND_W, BOX_H - 0.008]} />
+      </mesh>
+      <mesh position={[BAND_X, (BOX_H - SKIRT) * 0.42, BOX_D / 2 + 0.005]}>
+        <planeGeometry args={[BAND_W * 0.86, BAND_W * 0.86 * 3.2]} />
+        <meshStandardMaterial map={seal} transparent roughness={0.85} depthWrite={false} />
       </mesh>
       <mesh geometry={foldedSheet} position={[0, 0.81, 0.02]} rotation={[-1.53, 0.025, -0.045]}>
         <meshStandardMaterial color="#f9efdc" roughness={1} side={THREE.DoubleSide} />
@@ -248,6 +314,13 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; read
               <planeGeometry args={[LD, 0.36]} />
             </mesh>)}
           </group>
+          {/* belly band over the lid top and down the front skirt */}
+          <mesh position={[BAND_X, T + 0.004, LD / 2]} rotation-x={-Math.PI / 2} material={band}>
+            <planeGeometry args={[BAND_W, LD]} />
+          </mesh>
+          <mesh position={[BAND_X, T - SKIRT / 2, LD + 0.004]} material={band}>
+            <planeGeometry args={[BAND_W, SKIRT]} />
+          </mesh>
           {/* skirts (front + sides; back is the hinge) */}
           <mesh position={[0, T - SKIRT / 2, LD - T / 2]} material={outer}>
             <Board args={[LW, SKIRT, T]} />

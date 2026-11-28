@@ -64,6 +64,15 @@ export default function BoxReveal() {
       </button>}
 
       {opened && <>
+      {/* bloom flash: light pours out of the box, washes the frame, then settles */}
+      <motion.div
+        aria-hidden
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.92, 0.6, 0] }}
+        transition={{ duration: 1.9, times: [0, 0.16, 0.42, 1], ease: "easeOut" }}
+        className="pointer-events-none absolute inset-0 z-[15]"
+        style={{ background: "radial-gradient(ellipse at 50% 52%, #fffaf0 0%, #fff1cf 32%, rgba(255,236,196,0.72) 70%, rgba(246,245,242,0.5) 100%)" }}
+      />
       {/* header */}
       <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-start gap-2 px-8 pt-7 sm:flex-row sm:justify-between ${tone}`}>
         <Link href="/" className="pointer-events-auto font-serif text-[30px] leading-none">
@@ -72,7 +81,7 @@ export default function BoxReveal() {
         <motion.p
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.8, delay: inFocus ? 0 : 0.3 }}
+          transition={{ duration: 0.8, delay: inFocus ? 0 : 0.9 }}
           className="label sm:pt-2 sm:text-end"
         >
           {t("box.header", { place: box.place })}
@@ -83,7 +92,7 @@ export default function BoxReveal() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
-        transition={{ duration: 0.9, delay: inFocus ? 0 : 0.6 }}
+        transition={{ duration: 0.9, delay: inFocus ? 0 : 1.1 }}
         className="pointer-events-none absolute bottom-0 start-0 z-20 max-w-[460px] px-8 pb-[50px] sm:pb-8"
       >
         <p className="hidden font-serif text-[22px] italic leading-snug text-ink/85 sm:block md:text-[26px]">{box.summary}</p>
@@ -111,7 +120,7 @@ export default function BoxReveal() {
         {!inFocus && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.4 } }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: 1.2 } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
             className="fixed bottom-8 end-8 z-20"
           >
