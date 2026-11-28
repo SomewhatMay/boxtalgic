@@ -75,7 +75,8 @@ export default function BoxReveal() {
         style={{ background: "radial-gradient(ellipse at 50% 52%, #fffaf0 0%, #fff1cf 32%, rgba(255,236,196,0.72) 70%, rgba(246,245,242,0.5) 100%)" }}
       />
       {/* header */}
-      <div className={tone}>
+      {/* On desktop the focus panel fills the right edge where MENU sits, so the bar steps aside while an item is open. */}
+      <div className={`${tone} transition-opacity duration-500 ${inFocus ? "md:pointer-events-none md:opacity-0" : ""}`} aria-hidden={inFocus || undefined}>
         <SiteHeader compact />
       </div>
 
