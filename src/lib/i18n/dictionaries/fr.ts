@@ -138,4 +138,18 @@ export const fr: Record<DictKey, string> = {
   "box.opening": "Ouverture de votre boîte",
   "box.canvas.soy": "BOXTALGIC / CIRE DE SOJA",
   "box.canvas.pantry": "BOXTALGIC / ÉPICERIE",
+  // box-panel
+  "panel.choose.scent": "Choisir un autre parfum",
+  "panel.choose.dish": "Choisir un autre plat",
+  "panel.choose.scentSearchLabel": "Rechercher un parfum",
+  "panel.choose.dishSearchLabel": "Rechercher un plat",
+  "panel.choose.scentPlaceholder": "Rechercher un parfum — ex. jasmin, pluie, cèdre",
+  "panel.choose.dishPlaceholder": "Rechercher un plat — ex. brioches, sauce, paprika",
+  "panel.choose.recommended": "Recommandé pour vous",
+  "panel.choose.ourScents": "Nos parfums",
+  "panel.choose.noScents": "Aucun parfum ne correspond",
+  "panel.choose.noDishes": "Aucun plat ne correspond",
+  "panel.choose.scentUpdated": "Parfum mis à jour",
+  "panel.choose.dishUpdated": "Plat mis à jour",
+  "panel.choose.clear": "Effacer la recherche",
 };

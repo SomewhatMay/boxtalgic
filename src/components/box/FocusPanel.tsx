@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { SCENTS } from "@/lib/scents";
 import type { Box, Candle } from "@/lib/types";
 import type { Item } from "./helpers";
+import { Chooser, fold, type ChooserOption } from "./panel/Chooser";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -46,75 +47,68 @@ function StampImage({ src, alt }: { src?: string; alt: string }) {
   );
 }
 
-// One selectable row: square marker, serif title, one-line meta. Editorial, no rounded corners.
-function Choice({ title, meta, selected, onSelect }: { title: string; meta: string; selected: boolean; onSelect: () => void }) {
-  const t = useT();
-  return (
-    <li className="border-b border-rule">
-      <button
-        type="button"
-        onClick={onSelect}
-        aria-pressed={selected}
-        className={`grid w-full grid-cols-[22px_1fr] items-baseline gap-3 py-3 pe-2 text-start transition-colors ${selected ? "" : "hover:bg-linen"}`}
-      >
-        <span aria-hidden className={`mt-[3px] block size-[11px] border border-ink ${selected ? "bg-ink" : ""}`} />
-        <span>
-          <span className="flex items-baseline justify-between gap-3">
-            <span className="font-serif text-[22px] leading-tight">{title}</span>
-            {selected && <span className="label shrink-0 text-muted">{t("options.selected")}</span>}
-          </span>
-          {meta && <span className="mt-1 block text-[14px] leading-snug text-ink/70">{meta}</span>}
-        </span>
-      </button>
-    </li>
-  );
-}
-
-function GroupLabel({ children }: { children: ReactNode }) {
-  return <li className="label border-b border-ink bg-paper pb-2 pt-5 text-muted first:pt-0">{children}</li>;
-}
-
 function RecipeChooser({ box, onChange }: { box: Box; onChange: (b: Box) => void }) {
   const t = useT();
-  const options = box.recipeOptions?.length ? box.recipeOptions : [{ recipe: box.recipe, spices: box.spices }];
-  if (options.length < 2) return null;
+  const others = (box.recipeOptions ?? []).filter((o) => o.recipe.title !== box.recipe.title);
+  if (others.length === 0) return null;
+  const options: ChooserOption[] = others.map((o, i) => ({
+    key: `r${i}-${o.recipe.title}`,
+    title: o.recipe.title,
+    meta: o.recipe.story,
+    tags: o.spices.map((s) => s.name),
+    haystack: fold([o.recipe.title, o.recipe.story, ...o.spices.map((s) => s.name), ...o.recipe.ingredientsToBuy].join(" ")),
+    selected: false,
+    onSelect: () => onChange({ ...box, recipe: o.recipe, spices: o.spices }), // spices travel with their recipe
+  }));
   return (
-    <Section title={t("options.chooseDish")}>
-      <ul className="border-t border-rule">
-        {options.map((o, i) => (
-          <Choice
-            key={i}
-            title={o.recipe.title}
-            meta={o.recipe.story}
-            selected={o.recipe.title === box.recipe.title}
-            onSelect={() => onChange({ ...box, recipe: o.recipe, spices: o.spices })}
-          />
-        ))}
-      </ul>
-    </Section>
+    <Chooser
+      buttonText={t("panel.choose.dish")}
+      searchLabel={t("panel.choose.dishSearchLabel")}
+      placeholder={t("panel.choose.dishPlaceholder")}
+      emptyText={t("panel.choose.noDishes")}
+      confirmText={t("panel.choose.dishUpdated")}
+      groups={[{ label: t("panel.choose.recommended"), options }]}
+    />
   );
 }
 
-const notesLine = (c: Candle) => [...c.notes.top, ...c.notes.heart, ...c.notes.base].slice(0, 4).join(" · ");
+const tiers = (c: Candle) =>
+  [c.notes.top, c.notes.heart, c.notes.base]
+    .map((n) => n.join(", "))
+    .filter(Boolean)
+    .join(" · ");
 
 function CandleChooser({ box, onChange }: { box: Box; onChange: (b: Box) => void }) {
   const t = useT();
-  const made = box.candleOptions?.length ? box.candleOptions : [box.candle];
+  const made = box.candleOptions ?? [];
   const madeNames = new Set(made.map((c) => c.name));
-  const ours = SCENTS.filter((c) => !madeNames.has(c.name));
-  const row = (c: Candle, key: string) => (
-    <Choice key={key} title={c.name} meta={notesLine(c)} selected={c.name === box.candle.name} onSelect={() => onChange({ ...box, candle: c })} />
-  );
+  const option = (c: Candle, key: string): ChooserOption => ({
+    key,
+    title: c.name,
+    notes: tiers(c),
+    meta: c.description,
+    haystack: fold([c.name, c.description, ...c.notes.top, ...c.notes.heart, ...c.notes.base].join(" ")),
+    selected: c.name === box.candle.name,
+    onSelect: () => onChange({ ...box, candle: c }),
+  });
   return (
-    <Section title={t("options.chooseScent")}>
-      {/* Desktop: own scroll area. Mobile bottom sheet: the sheet itself scrolls (nested scroll is cramped on touch). */}
-      <ul className="border-y border-rule md:max-h-[42vh] md:overflow-y-auto md:overscroll-contain md:pe-1">
-        <GroupLabel>{t("options.madeForYou")}</GroupLabel>
-        {made.map((c, i) => row(c, `m${i}`))}
-        <GroupLabel>{t("options.ourScents")}</GroupLabel>
-        {ours.map((c, i) => row(c, `o${i}`))}
-      </ul>
-    </Section>
+    <Chooser
+      buttonText={t("panel.choose.scent")}
+      searchLabel={t("panel.choose.scentSearchLabel")}
+      placeholder={t("panel.choose.scentPlaceholder")}
+      emptyText={t("panel.choose.noScents")}
+      confirmText={t("panel.choose.scentUpdated")}
+      groups={[
+        {
+          label: t("panel.choose.recommended"),
+          options: made.filter((c) => c.name !== box.candle.name).map((c, i) => option(c, `m${i}-${c.name}`)),
+        },
+        {
+          label: t("panel.choose.ourScents"),
+          options: SCENTS.filter((c) => !madeNames.has(c.name)).map((c, i) => option(c, `o${i}-${c.name}`)),
+        },
+      ]}
+    />
   );
 }
 
@@ -201,8 +195,8 @@ function Body({ box, item, onChange }: { box: Box; item: Item; onChange: (b: Box
               ))}
             </dl>
           </Section>
+          <p className="label mt-6 text-muted">{t("panel.candle.specs")}</p>
           <CandleChooser box={box} onChange={onChange} />
-          <p className="label mt-10 text-muted">{t("panel.candle.specs")}</p>
         </>
       );
     }

@@ -138,4 +138,18 @@ export const zh: Record<DictKey, string> = {
   "box.opening": "正在打开你的盒子",
   "box.canvas.soy": "BOXTALGIC / 大豆蜡",
   "box.canvas.pantry": "BOXTALGIC / 香料柜",
+  // box-panel
+  "panel.choose.scent": "换一种香氛",
+  "panel.choose.dish": "换一道菜",
+  "panel.choose.scentSearchLabel": "搜索香氛",
+  "panel.choose.dishSearchLabel": "搜索菜品",
+  "panel.choose.scentPlaceholder": "搜索香氛 — 例如 茉莉、雨、雪松",
+  "panel.choose.dishPlaceholder": "搜索菜品 — 例如 包子、肉汁、红椒粉",
+  "panel.choose.recommended": "为你推荐",
+  "panel.choose.ourScents": "我们的香氛",
+  "panel.choose.noScents": "没有匹配的香氛",
+  "panel.choose.noDishes": "没有匹配的菜品",
+  "panel.choose.scentUpdated": "香氛已更新",
+  "panel.choose.dishUpdated": "菜品已更新",
+  "panel.choose.clear": "清除搜索",
 };
