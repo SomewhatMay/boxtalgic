@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* Design tokens from the team Figma. Light only, by design. */
-@theme {
+/* `inline` so the font vars (set by next/font on <body>) resolve where used, not on :root. */
+@theme inline {
   --color-paper: #ffffff;
   --color-ink: #111111;
   --color-muted: #6e6e6e;
