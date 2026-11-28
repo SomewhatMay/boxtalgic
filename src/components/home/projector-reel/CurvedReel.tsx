@@ -8,6 +8,7 @@ import { computeLayout, type ReelLayout } from "@/components/home/fisheye-reel/c
 import type { ReelController } from "@/components/home/fisheye-reel/FisheyeCanvas";
 import { preloadPhotos } from "@/components/home/fisheye-reel/textures";
 import { useReelInput } from "@/components/home/fisheye-reel/useReelInput";
+import { useT } from "@/components/i18n/I18nProvider";
 import type { ReelFrame as GLFrame } from "@/lib/reel";
 import { useReduceMotion } from "@/lib/motionPreference";
 import { chapters, closing, frames } from "./reel-data";
@@ -26,6 +27,7 @@ const REEL_END = (frames.length * SCREENS_PER_FRAME) / (frames.length * SCREENS_
 const SMOOTH = 0.22; // per-frame easing toward the scroll position: smooths wheel notches without visible lag
 
 export default function CurvedReel() {
+  const t = useT();
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const controller = useRef<ReelController>({ target: 0, current: 0, velocity: 0, invalidate: () => {} });
@@ -161,7 +163,7 @@ export default function CurvedReel() {
         {/* The curved film loop */}
         <div
           role="region"
-          aria-label="How it works photos"
+          aria-label={t("site.reel.photos")}
           tabIndex={pinned ? -1 : 0}
           className={`relative w-full touch-pan-y select-none outline-offset-[-4px] ${pinned ? "min-h-0 flex-1" : ""}`}
           {...(pinned ? {} : handlers)}
@@ -197,9 +199,9 @@ export default function CurvedReel() {
             <AnimatePresence mode="wait">
               <motion.div key={chapter.id} className="[grid-area:1/1]" {...fade}>
                 <h2 id="hiw-heading" className="font-serif text-[clamp(36px,4vw,56px)] leading-[1.05]">
-                  {chapter.id}. {chapter.heading}
+                  {chapter.id}. {t(chapter.headingKey)}
                 </h2>
-                <p className="mx-auto mt-3 max-w-[640px] font-mono text-[18px] leading-[1.5] text-ink/80">{chapter.line}</p>
+                <p className="mx-auto mt-3 max-w-[640px] font-mono text-[18px] leading-[1.5] text-ink/80">{t(chapter.lineKey)}</p>
               </motion.div>
             </AnimatePresence>
           </motion.div>
@@ -208,9 +210,9 @@ export default function CurvedReel() {
             className={pinned ? "absolute inset-x-0 top-4 flex flex-col items-center gap-6" : "mt-12 flex flex-col items-center gap-6"}
             style={pinned ? { x: ctaX, opacity: ctaOpacity, pointerEvents: ctaEvents } : undefined}
           >
-            <p className="font-serif text-[clamp(36px,4vw,56px)] leading-[1.05]">{closing.heading}</p>
+            <p className="font-serif text-[clamp(36px,4vw,56px)] leading-[1.05]">{t(closing.headingKey)}</p>
             <Link href={closing.href} className="btn">
-              {closing.cta}
+              {t(closing.ctaKey)}&nbsp;<span aria-hidden className="inline-block rtl:-scale-x-100">▸</span>
             </Link>
           </motion.div>
         </div>
@@ -220,7 +222,7 @@ export default function CurvedReel() {
       <ol className="sr-only">
         {chapters.map((c) => (
           <li key={c.id}>
-            {c.id}. {c.heading} {c.line}
+            {c.id}. {t(c.headingKey)} {t(c.lineKey)}
           </li>
         ))}
       </ol>

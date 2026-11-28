@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { OPEN_A11Y_SETTINGS_EVENT } from "@/components/i18n/LanguageDialog";
@@ -30,19 +31,31 @@ function applySize(size: Size) {
   }
 }
 
+/** Skip-link target: the page's #content, else its first <main>. */
+function skipToContent(e: React.MouseEvent) {
+  const target = document.getElementById("content") ?? document.querySelector<HTMLElement>("main");
+  if (!target) return;
+  e.preventDefault();
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.focus();
+}
+
 /**
- * Skip link + accessibility settings (text size, reduce motion, language).
+ * Skip link + accessibility settings (text size, reduce motion, language). Mounted once in the root layout.
  * Settings live in a disclosure fixed to the bottom-end corner so they never cover the header.
- * The always-visible language picker in the root layout stays as well.
+ * On /box the floating toggle is hidden (it would cover Continue and the focus panel); the panel opens from
+ * the header MENU or the language pop-up there instead.
  */
 export function AccessibilityBar() {
   const t = useT();
   const { locale, setLocale } = useLocale();
   const reduceMotion = useReduceMotion();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState<Size>("0");
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const hideToggle = pathname.startsWith("/box") && !open;
 
   useEffect(() => {
     const saved = readSize();
@@ -50,9 +63,10 @@ export function AccessibilityBar() {
     document.documentElement.dataset.textSize = saved;
   }, []);
 
+  // /box: no page zoom over the 3D scene (globals.css); the layout's inline script sets this on first paint.
   useEffect(() => {
-    document.documentElement.dataset.reduceMotion = String(reduceMotion);
-  }, [reduceMotion]);
+    document.documentElement.dataset.textZoom = pathname.startsWith("/box") ? "off" : "on";
+  }, [pathname]);
 
   // The language pop-up's "More accessibility settings" link opens this panel.
   useEffect(() => {
@@ -81,12 +95,14 @@ export function AccessibilityBar() {
     <>
       <a
         href="#content"
+        onClick={skipToContent}
         className="label sr-only z-[60] bg-ink px-4 py-3 text-paper focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
       >
         {t("ui.skip")}
       </a>
 
-      <div className="fixed bottom-4 end-4 z-50 flex flex-col items-end gap-2">
+      {/* z-[70]: above the /box scene (z-[60] before it opens) and the mobile menu (z-50). */}
+      <div className="fixed bottom-4 end-4 z-[70] flex flex-col items-end gap-2">
         {open && (
           <section
             id={panelId}
@@ -102,6 +118,7 @@ export function AccessibilityBar() {
                     type="button"
                     aria-pressed={size === s}
                     aria-label={t(`ui.a11y.textSize.${s}`)}
+                    dir="ltr" // "A++" must not reorder to "++A" in Urdu
                     className={`${OPTION} ${pressed(size === s)}`}
                     onClick={() => {
                       setSize(s);
@@ -144,16 +161,19 @@ export function AccessibilityBar() {
             </fieldset>
           </section>
         )}
-        <button
-          ref={toggleRef}
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          className={`${OPTION} ${open ? "border-ink bg-ink text-paper" : "border-ink bg-paper text-ink"}`}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? t("ui.a11y.close") : t("ui.a11y.open")}
-        </button>
+        {!hideToggle && (
+          <button
+            ref={toggleRef}
+            type="button"
+            data-a11y-toggle // hidden while the full-screen mobile menu is open (globals.css)
+            aria-expanded={open}
+            aria-controls={panelId}
+            className={`${OPTION} ${open ? "border-ink bg-ink text-paper" : "border-ink bg-paper text-ink"}`}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? t("ui.a11y.close") : t("ui.a11y.open")}
+          </button>
+        )}
       </div>
     </>
   );

@@ -243,7 +243,7 @@ export function FocusPanel({
         key={item.id}
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease, delay: 0.3 } }}
-        className="h-full overflow-y-auto px-8 pb-16 pt-8 md:px-10 md:pt-10"
+        className="text-zoom-local h-full overflow-y-auto px-8 pb-16 pt-8 md:px-10 md:pt-10"
       >
         <p className="label text-muted">
           {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} — {item.label}

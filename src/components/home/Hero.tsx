@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { useReduceMotion } from "@/lib/motionPreference";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const WORD = "NOSTALGIA";
 const LETTER_STAGGER = 0.06;
 const DRAW_DELAY = 0.5; // box starts drawing once the word is mostly in
 const DRAW_SECONDS = 1.2;
@@ -28,6 +28,11 @@ function boxPaths(w: number, h: number): string[] {
 
 /** First frame: the word NOSTALGIA, huge, inside a hand-drawn floating box. BEGIN below. */
 export function Hero() {
+  const t = useT();
+  const { dir } = useLocale();
+  const word = t("site.hero.word");
+  // Arabic script (Urdu) joins letters: splitting it into per-letter spans would break the word apart.
+  const letters = dir === "rtl" ? [word] : Array.from(word);
   const reduceMotion = useReduceMotion();
   const boxRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -45,7 +50,7 @@ export function Hero() {
 
   return (
     <section className="relative flex h-screen flex-col items-center justify-center gap-10 px-4 pt-24 md:gap-14 md:px-8">
-      <h1 className="sr-only">Nostalgia, in a box</h1>
+      <h1 className="sr-only">{t("site.hero.title")}</h1>
 
       <motion.div
         ref={boxRef}
@@ -77,8 +82,8 @@ export function Hero() {
 
         {/* Word sits in the front face (left/bottom of the box), clear of the depth edges. */}
         <div className="flex flex-1 flex-col items-center justify-center pt-14 pe-[6%] pb-4">
-          <p className="flex font-serif text-[clamp(52px,19vw,300px)] md:text-[clamp(52px,17vw,300px)] leading-[0.9] tracking-[-0.01em]">
-            {WORD.split("").map((letter, i) => (
+          <p className="flex font-serif text-[clamp(52px,19vw,300px)] md:text-[clamp(52px,17vw,300px)] leading-[0.9] tracking-[-0.01em] rtl:leading-[1.4]">
+            {letters.map((letter, i) => (
               <motion.span
                 key={`${letter}-${i}`}
                 className="inline-block"
@@ -96,7 +101,7 @@ export function Hero() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, ease: EASE, delay: DRAW_DELAY + DRAW_SECONDS * 0.6 }}
           >
-            in a box
+            {t("site.hero.inABox")}
           </motion.p>
         </div>
       </motion.div>
@@ -107,7 +112,7 @@ export function Hero() {
         transition={{ duration: 0.7, ease: EASE, delay: DRAW_DELAY + DRAW_SECONDS }}
       >
         <Link href="/survey" className="btn">
-          BEGIN ▸
+          {t("site.hero.begin")}&nbsp;<span aria-hidden className="inline-block rtl:-scale-x-100">▸</span>
         </Link>
       </motion.div>
     </section>

@@ -2,19 +2,26 @@
 // Photos live in /public/how-it-works and are graded to look like one roll of film
 // (tools/grade_photos.py in the design folder). Each step shows ONE heading + ONE line.
 
-export type Chapter = { id: 1 | 2 | 3 | 4; heading: string; line: string };
+// English copy lives in src/lib/i18n/pages/site.ts ("site.reel.*"); render it with t(chapter.headingKey) etc.
+import type { TKey } from "@/lib/i18n/translate";
+
+export type Chapter = { id: 1 | 2 | 3 | 4; headingKey: TKey; lineKey: TKey };
 
 export type ReelFrame = { chapter: Chapter["id"]; src: string; alt: string; leak?: boolean };
 
 export const chapters: Chapter[] = [
-  { id: 1, heading: "Tell us about home.", line: "A few questions about your home, in any language." },
-  { id: 2, heading: "We pack a box of home.", line: "Tea, spices, a family recipe, a candle and a postcard. Nostalgia, in a box." },
-  { id: 3, heading: "A bit of home, here.", line: "Your box arrives. Make your new place feel like home." },
-  { id: 4, heading: "Share your story.", line: "Pin your box to the community wall and meet others who carry home with them." },
+  { id: 1, headingKey: "site.reel.1.heading", lineKey: "site.reel.1.line" },
+  { id: 2, headingKey: "site.reel.2.heading", lineKey: "site.reel.2.line" },
+  { id: 3, headingKey: "site.reel.3.heading", lineKey: "site.reel.3.line" },
+  { id: 4, headingKey: "site.reel.4.heading", lineKey: "site.reel.4.line" },
 ];
 
 // Shown when the reel finishes: slides in from the right.
-export const closing = { heading: "Curate your box.", cta: "Begin ▸", href: "/survey" };
+export const closing = { headingKey: "site.reel.closing", ctaKey: "site.reel.cta", href: "/survey" } as const satisfies {
+  headingKey: TKey;
+  ctaKey: TKey;
+  href: string;
+};
 
 // Homes around the world: 3 places per step, ending in Toronto (the new home).
 // Free Unsplash photos, credits in public/how-it-works/places/CREDITS.md. The reel uses the 1500×1000

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
+import { OPEN_A11Y_SETTINGS_EVENT } from "@/components/i18n/LanguageDialog";
 import { NAV_LINKS, SITE_NAME, isActive, scrollOnHome } from "./nav";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -11,6 +13,7 @@ type Props = { open: boolean; onClose: () => void; pathname: string; current: st
 
 /** Full-screen white overlay with stacked serif links (<768px). */
 export function MobileMenu({ open, onClose, pathname, current }: Props) {
+  const t = useT();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,7 +41,7 @@ export function MobileMenu({ open, onClose, pathname, current }: Props) {
           ref={panelRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Site menu"
+          aria-label={t("site.menu.label")}
           className="fixed inset-0 z-50 flex flex-col bg-paper px-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -47,11 +50,11 @@ export function MobileMenu({ open, onClose, pathname, current }: Props) {
         >
           <div className="flex items-center justify-between h-16">
             <span className="font-serif text-[28px] leading-none">{SITE_NAME}</span>
-            <button type="button" className="label h-11 px-2 -mr-2" onClick={onClose}>
-              CLOSE
+            <button type="button" className="label h-11 px-2 -me-2" onClick={onClose}>
+              {t("site.menu.close")}
             </button>
           </div>
-          <nav aria-label="Primary" className="mt-10">
+          <nav aria-label={t("site.nav.label")} className="mt-10">
             <ul className="flex flex-col gap-4">
               {NAV_LINKS.map((link) => {
                 const active = isActive(current, link.href);
@@ -70,13 +73,24 @@ export function MobileMenu({ open, onClose, pathname, current }: Props) {
                       aria-current={active ? "page" : undefined}
                       className="font-serif text-[40px] leading-[1.05]"
                     >
-                      {active ? `● ${link.label}` : link.label}
+                      {active ? `● ${t(link.labelKey)}` : t(link.labelKey)}
                     </Link>
                   </li>
                 );
               })}
             </ul>
           </nav>
+          {/* Settings are reachable here too (the floating toggle is hidden on /box). */}
+          <button
+            type="button"
+            className="label mt-10 inline-flex min-h-11 items-center gap-2 self-start underline underline-offset-4"
+            onClick={() => {
+              onClose();
+              window.dispatchEvent(new Event(OPEN_A11Y_SETTINGS_EVENT));
+            }}
+          >
+            {t("ui.a11y.menu")}
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

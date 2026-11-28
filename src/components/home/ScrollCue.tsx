@@ -1,14 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useT } from "@/components/i18n/I18nProvider";
 import { useReduceMotion } from "@/lib/motionPreference";
 
 /** Bottom-centre "SCROLL" label with a 1px line that grows 0 → 40px on loop. */
 export function ScrollCue() {
+  const t = useT();
   const reduceMotion = useReduceMotion();
   return (
     <div aria-hidden className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
-      <span className="label">SCROLL</span>
+      <span className="label">{t("site.scroll")}</span>
       <div className="h-10 w-px">
         {reduceMotion ? (
           <div className="h-10 w-px bg-ink" />

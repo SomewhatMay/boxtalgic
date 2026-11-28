@@ -27,9 +27,10 @@ const I18nContext = createContext<I18nValue>({
   t: (key, vars) => translate(DEFAULT_LOCALE, key, vars),
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  // Always starts as the default so server HTML and the first client render match (no hydration mismatch).
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+export function I18nProvider({ children, initialLocale = DEFAULT_LOCALE }: { children: ReactNode; initialLocale?: Locale }) {
+  // Starts from the server's value (the saved-language cookie, read in the root layout) so server HTML and the
+  // first client render match and the page paints in the right language without an English flash.
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   // After mount: saved choice wins; on first visit, detect from the browser language.
   useEffect(() => {
