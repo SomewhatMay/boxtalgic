@@ -34,7 +34,7 @@ type NomItem = {
 const geoCache = new Map<string, NomItem | null>();
 
 async function nominatim(params: Record<string, string>): Promise<NomItem[]> {
-  const qs = new URLSearchParams({ format: "jsonv2", addressdetails: "1", extratags: "1", ...params });
+  const qs = new URLSearchParams({ format: "jsonv2", addressdetails: "1", extratags: "1", "accept-language": "en", ...params });
   return throttled(() => fetchJson<NomItem[]>(`https://nominatim.openstreetmap.org/search?${qs}`, {}, 6000));
 }
 

@@ -1,4 +1,4 @@
-import { fetchJson } from "./http";
+import { wikimediaJson } from "./http";
 
 export type StampCandidate = { id: string; title: string; imageUrl: string; sourceUrl: string };
 
@@ -24,7 +24,7 @@ async function commons(query: string): Promise<Omit<StampCandidate, "id">[]> {
     iiurlwidth: "600",
     origin: "*",
   });
-  const data = await fetchJson<{ query?: { pages?: CommonsPage[] } }>(
+  const data = await wikimediaJson<{ query?: { pages?: CommonsPage[] } }>(
     `https://commons.wikimedia.org/w/api.php?${params}`,
   );
   return (data.query?.pages ?? [])
