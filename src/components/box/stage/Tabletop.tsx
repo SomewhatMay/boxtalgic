@@ -19,7 +19,7 @@ export function Tabletop({ focused }: { focused: boolean }) {
     ctx.fillRect(0, 0, 1024, 1024);
     // Woven warp and weft, filtered by the texture mipmaps in the distance.
     for (let i = 0; i < 1024; i += 2) {
-      ctx.fillStyle = i % 6 ? "rgba(255,255,248,.07)" : "rgba(100,80,60,.06)";
+      ctx.fillStyle = i % 6 ? "rgba(255,255,248,.045)" : "rgba(100,80,60,.033)";
       ctx.fillRect(0, i, 1024, 1);
       ctx.fillRect(i, 0, 1, 1024);
     }
@@ -38,7 +38,7 @@ export function Tabletop({ focused }: { focused: boolean }) {
     shadow(513, 514, 78, 49, 0.45);
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 4;
+    map.anisotropy = 2;
     return map;
   }, []);
   useEffect(() => () => texture.dispose(), [texture]);

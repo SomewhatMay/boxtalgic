@@ -25,6 +25,21 @@ const TILTS: [number, number, number][] = [
   [-0.04, 0.1, -0.05],
 ];
 
+// Count slow frames over a short window so a single upload cannot lower quality.
+function AdaptiveResolution() {
+  const samples = useRef({ frames: 0, slow: 0 });
+  useFrame(({ viewport, setDpr }, dt) => {
+    if (viewport.dpr <= 0.75 || dt <= 0) return;
+    const window = samples.current;
+    window.frames++;
+    if (dt > 1 / 32) window.slow++;
+    if (window.frames < 8) return;
+    if (window.slow >= 3) setDpr(viewport.dpr > 1 ? 1 : 0.75);
+    window.frames = window.slow = 0;
+  });
+  return null;
+}
+
 function isPortrait(size: { width: number; height: number }) {
   return size.width / size.height < 0.9;
 }
@@ -163,11 +178,12 @@ export default function Scene(props: SceneProps & { onClear: () => void; onDone:
       onPointerMissed={props.onClear}
     >
       <RevealClock box={props.box} duration={revealDoneAt(props.items.length)} onDone={props.onDone}>
-      <Atmosphere focused={focused} />
-      <CameraRig focused={focused} />
-      <BoxModel place={props.box.place} focused={focused} />
-      <Artefacts box={props.box} items={props.items} focusedId={props.focusedId} onSelect={props.onSelect} labels={props.labels} />
-      <Tabletop focused={focused} />
+        <AdaptiveResolution />
+        <Atmosphere focused={focused} />
+        <CameraRig focused={focused} />
+        <BoxModel place={props.box.place} focused={focused} />
+        <Artefacts box={props.box} items={props.items} focusedId={props.focusedId} onSelect={props.onSelect} labels={props.labels} />
+        <Tabletop focused={focused} />
       </RevealClock>
     </Canvas>
   );
