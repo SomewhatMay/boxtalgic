@@ -44,7 +44,7 @@ export function Survey() {
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <header className="flex items-center justify-between border-b border-rule px-8 py-6">
         <Link href="/" className="font-serif text-[28px] leading-none">
-          boxtalgic
+          boxtalgia
         </Link>
         <div className="flex items-center gap-6">
           <LanguagePicker />

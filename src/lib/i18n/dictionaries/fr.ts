@@ -50,7 +50,7 @@ export const fr: Record<DictKey, string> = {
   "loader.status.candle": "Coulage de votre bougie…",
   "loader.status.folding": "Pliage de la boîte…",
   "loader.status.recipe": "Rédaction de votre fiche recette…",
-  "loader.postmark": "{place} · BOXTALGIC · POSTÉ AVEC SOIN · ",
+  "loader.postmark": "{place} · BOXTALGIA · POSTÉ AVEC SOIN · ",
   "loader.postmarkFallback": "Chez vous",
 
   "map.locating": "LOCALISATION…",
@@ -74,7 +74,7 @@ export const fr: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "RECETTE · N° 01",
   "box.canvas.youllNeed": "IL VOUS FAUDRA",
   "box.canvas.postage": "AFFRANCHISSEMENT",
-  "box.canvas.candle": "BOXTALGIC · BOUGIE",
+  "box.canvas.candle": "BOXTALGIA · BOUGIE",
   "box.canvas.home": "UNE BOÎTE DE CHEZ SOI · {place}",
   "box.canvas.handle": "FRAGILE · CONTIENT DES SOUVENIRS",
   "box.canvas.thisSideUp": "CE CÔTÉ VERS LE HAUT ↑",
@@ -153,8 +153,8 @@ export const fr: Record<DictKey, string> = {
   // box-finish
   "options.chooseDish": "Choisissez votre plat",
   "box.opening": "Ouverture de votre boîte",
-  "box.canvas.soy": "BOXTALGIC / CIRE DE SOJA",
-  "box.canvas.pantry": "BOXTALGIC / ÉPICERIE",
+  "box.canvas.soy": "BOXTALGIA / CIRE DE SOJA",
+  "box.canvas.pantry": "BOXTALGIA / ÉPICERIE",
   // box-scene
   "box.tapToOpen": "Touchez pour ouvrir",
   // box-panel

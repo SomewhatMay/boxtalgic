@@ -1,5 +1,5 @@
 // Site-wide name + navigation. Wordmark per the newer Figma frames (reel states, film edge print).
-export const SITE_NAME = "BOXTOLGIA";
+export const SITE_NAME = "BOXTALGIA";
 
 export type NavLink = { label: string; href: string };
 

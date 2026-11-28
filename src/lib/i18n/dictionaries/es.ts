@@ -50,7 +50,7 @@ export const es: Record<DictKey, string> = {
   "loader.status.candle": "Vertiendo tu vela…",
   "loader.status.folding": "Doblando la caja…",
   "loader.status.recipe": "Escribiendo tu tarjeta de receta…",
-  "loader.postmark": "{place} · BOXTALGIC · ENVIADO CON CUIDADO · ",
+  "loader.postmark": "{place} · BOXTALGIA · ENVIADO CON CUIDADO · ",
   "loader.postmarkFallback": "Hogar",
 
   "map.locating": "LOCALIZANDO…",
@@ -74,7 +74,7 @@ export const es: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "RECETA · N° 01",
   "box.canvas.youllNeed": "NECESITARÁS",
   "box.canvas.postage": "CORREO",
-  "box.canvas.candle": "BOXTALGIC · VELA",
+  "box.canvas.candle": "BOXTALGIA · VELA",
   "box.canvas.home": "UNA CAJA DE HOGAR · {place}",
   "box.canvas.handle": "FRÁGIL · CONTIENE RECUERDOS",
   "box.canvas.thisSideUp": "ESTE LADO ARRIBA ↑",
@@ -153,8 +153,8 @@ export const es: Record<DictKey, string> = {
   // box-finish
   "options.chooseDish": "Elige tu plato",
   "box.opening": "Abriendo tu caja",
-  "box.canvas.soy": "BOXTALGIC / CERA DE SOJA",
-  "box.canvas.pantry": "BOXTALGIC / DESPENSA",
+  "box.canvas.soy": "BOXTALGIA / CERA DE SOJA",
+  "box.canvas.pantry": "BOXTALGIA / DESPENSA",
   // box-scene
   "box.tapToOpen": "Toca para abrir",
   // box-panel

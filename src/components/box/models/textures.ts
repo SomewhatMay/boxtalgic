@@ -68,7 +68,7 @@ export const recipePrint = cached((r: Recipe, t) =>
     c.fillStyle = ink;
     c.fillRect(35, 33, 698, 8);
     c.font = `23px ${f.mono}`;
-    c.fillText("BOXTALGIC", 43, 80);
+    c.fillText("BOXTALGIA", 43, 80);
     c.textAlign = "right";
     c.fillText(t("box.canvas.recipeHeader"), 724, 80);
     c.textAlign = "left";
@@ -109,7 +109,7 @@ export const recipePrint = cached((r: Recipe, t) =>
     }
     c.fillRect(42, 946, 682, 2);
     c.font = `26px ${f.serif}`;
-    c.fillText("boxtalgic", 43, 985);
+    c.fillText("boxtalgia", 43, 985);
   }),
 );
 

@@ -53,7 +53,7 @@ export const en = {
   "loader.status.candle": "Pouring your candle…",
   "loader.status.folding": "Folding the box…",
   "loader.status.recipe": "Writing your recipe card…",
-  "loader.postmark": "{place} · BOXTALGIC · POSTED WITH CARE · ",
+  "loader.postmark": "{place} · BOXTALGIA · POSTED WITH CARE · ",
   "loader.postmarkFallback": "Home",
 
   // map (survey, upcoming)
@@ -81,7 +81,7 @@ export const en = {
   "box.canvas.recipeHeader": "RECIPE · N° 01",
   "box.canvas.youllNeed": "YOU'LL NEED",
   "box.canvas.postage": "POSTAGE",
-  "box.canvas.candle": "BOXTALGIC · CANDLE",
+  "box.canvas.candle": "BOXTALGIA · CANDLE",
   "box.canvas.home": "A BOX OF HOME · {place}",
   "box.canvas.handle": "HANDLE WITH CARE · CONTAINS MEMORIES",
   "box.canvas.thisSideUp": "THIS SIDE UP ↑",
@@ -164,8 +164,8 @@ export const en = {
   // box-finish
   "options.chooseDish": "Choose your dish",
   "box.opening": "Opening your box",
-  "box.canvas.soy": "BOXTALGIC / SOY WAX",
-  "box.canvas.pantry": "BOXTALGIC / PANTRY",
+  "box.canvas.soy": "BOXTALGIA / SOY WAX",
+  "box.canvas.pantry": "BOXTALGIA / PANTRY",
   // box-scene
   "box.tapToOpen": "Tap to open",
   // box-panel

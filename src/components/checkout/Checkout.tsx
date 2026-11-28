@@ -93,7 +93,7 @@ export default function Checkout() {
     <main className="min-h-screen bg-paper text-ink font-sans">
       <header className="flex items-start justify-between px-8 pt-7">
         <Link href="/" className="font-serif text-[30px] leading-none">
-          boxtalgic
+          boxtalgia
         </Link>
         <div className="flex items-start gap-6">
           {!placed && (

@@ -150,7 +150,7 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; read
       ctx.translate(w / 2, h / 2);
       ctx.rotate(-Math.PI / 2);
       ctx.font = `italic 86px ${f.serif}`;
-      ctx.fillText("boxtalgic", 0, -6, h - 80);
+      ctx.fillText("boxtalgia", 0, -6, h - 80);
       ctx.restore();
       ctx.font = `22px ${f.mono}`;
       ctx.fillText("Nº 01", w / 2, h - 44);
@@ -167,7 +167,7 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; read
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `italic 150px ${f.serif}`;
-      ctx.fillText("boxtalgic", w / 2, h * 0.44);
+      ctx.fillText("boxtalgia", w / 2, h * 0.44);
       ctx.font = `30px ${f.mono}`;
       ctx.fillText(t("box.canvas.home", { place: placeUpper }), w / 2, h * 0.78);
       ctx.fillRect(w / 2 - 220, h * 0.64, 440, 2);

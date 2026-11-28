@@ -23,7 +23,7 @@ export function MemoriesWall() {
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <header className="flex items-center justify-between border-b border-rule px-4 py-6 md:px-8">
         <Link href="/" className="font-serif text-[28px] leading-none">
-          boxtalgic
+          boxtalgia
         </Link>
         <div className="flex items-center gap-4">
           <span className="label hidden text-muted sm:inline">{MEMORY_POSTS.length} memories</span>

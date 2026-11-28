@@ -51,7 +51,7 @@ export const ur: Record<DictKey, string> = {
   "loader.status.candle": "آپ کی موم بتی ڈھالی جا رہی ہے…",
   "loader.status.folding": "ڈبہ تہہ کیا جا رہا ہے…",
   "loader.status.recipe": "آپ کا ترکیب کارڈ لکھا جا رہا ہے…",
-  "loader.postmark": "{place} · BOXTALGIC · احتیاط سے ارسال کیا گیا · ",
+  "loader.postmark": "{place} · BOXTALGIA · احتیاط سے ارسال کیا گیا · ",
   "loader.postmarkFallback": "گھر",
 
   "map.locating": "مقام تلاش ہو رہا ہے…",
@@ -75,7 +75,7 @@ export const ur: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "ترکیب · N° 01",
   "box.canvas.youllNeed": "درکار اشیاء",
   "box.canvas.postage": "ڈاک محصول",
-  "box.canvas.candle": "BOXTALGIC · موم بتی",
+  "box.canvas.candle": "BOXTALGIA · موم بتی",
   "box.canvas.home": "گھر کا ایک ڈبہ · {place}",
   "box.canvas.handle": "احتیاط سے سنبھالیں · اس میں یادیں ہیں",
   "box.canvas.thisSideUp": "یہ طرف اوپر ↑",
@@ -154,8 +154,8 @@ export const ur: Record<DictKey, string> = {
   // box-finish
   "options.chooseDish": "اپنا پکوان چنیں",
   "box.opening": "آپ کا ڈبہ کھل رہا ہے",
-  "box.canvas.soy": "BOXTALGIC / سویا موم",
-  "box.canvas.pantry": "BOXTALGIC / مصالحہ گھر",
+  "box.canvas.soy": "BOXTALGIA / سویا موم",
+  "box.canvas.pantry": "BOXTALGIA / مصالحہ گھر",
   // box-scene
   "box.tapToOpen": "کھولنے کے لیے تھپتھپائیں",
   // box-panel

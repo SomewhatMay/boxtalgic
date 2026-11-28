@@ -77,7 +77,7 @@ export default function BoxReveal() {
       {/* header */}
       <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-start gap-2 px-8 pt-7 sm:flex-row sm:justify-between ${tone}`}>
         <Link href="/" className="pointer-events-auto font-serif text-[30px] leading-none">
-          boxtalgic
+          boxtalgia
         </Link>
         <motion.p
           initial={{ opacity: 0, y: -6 }}
