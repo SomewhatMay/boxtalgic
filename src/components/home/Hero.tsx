@@ -82,7 +82,7 @@ export function Hero() {
 
         {/* Word sits in the front face (left/bottom of the box), clear of the depth edges. */}
         <div className="flex flex-1 flex-col items-center justify-center pt-14 pe-[6%] pb-4">
-          <p className="flex font-serif text-[clamp(52px,19vw,300px)] md:text-[clamp(52px,17vw,300px)] leading-[0.9] tracking-[-0.01em]">
+          <p className="flex font-serif text-[clamp(52px,19vw,300px)] md:text-[clamp(52px,17vw,300px)] leading-[0.9] tracking-[-0.01em] rtl:leading-[1.4]">
             {letters.map((letter, i) => (
               <motion.span
                 key={`${letter}-${i}`}
