@@ -17,8 +17,18 @@ export const mockBox: Box = {
     { name: "Smoked paprika", amount: "20 g", why: "Echoes the market's smokehouse stalls." },
   ],
   stamps: [
-    { kind: "landmark", title: "CN Tower", description: "The skyline you could see from everywhere." },
-    { kind: "memory", title: "Queen West at dusk", description: "Streetcar bells, patio lights, warm brick." },
+    {
+      title: "CN Tower (Romania issue)",
+      description: "The skyline you could see from everywhere.",
+      imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/7c/Stamp_from_Romania_-_CN_Tower.jpg",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Stamp_from_Romania_-_CN_Tower.jpg",
+    },
+    {
+      title: "Emily Carr, 1971",
+      description: "Canadian painter of forests and coastlines, like the walks you described.",
+      imageUrl: "https://upload.wikimedia.org/wikipedia/commons/b/ba/Emily_Carr_Canada_stamp_1971.jpg",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Emily_Carr_Canada_stamp_1971.jpg",
+    },
   ],
   candle: {
     name: "Lakeshore Evening",

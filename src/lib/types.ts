@@ -19,11 +19,12 @@ export type Recipe = {
 
 export type Spice = { name: string; amount: string; why: string };
 
+// Always a real postage stamp (scan from Wikimedia Commons), from the user's country/area.
 export type Stamp = {
-  kind: "landmark" | "memory"; // landmark = real place (CN Tower), memory = AI-generated from their scene
-  title: string;
-  description: string;
-  imageUrl?: string;
+  title: string; // e.g. "CN Tower, 1976"
+  description: string; // why it was chosen, tied to their memory
+  imageUrl?: string; // Commons thumbnail URL; UI must render a placeholder if missing
+  sourceUrl?: string; // Commons file page (attribution)
 };
 
 export type Candle = {
