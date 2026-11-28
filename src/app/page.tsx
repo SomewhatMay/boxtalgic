@@ -1,19 +1,23 @@
-import Link from "next/link";
-import FilmReel from "@/components/home/FilmReel";
-import Hero from "@/components/home/Hero";
+import { ClosingCTA } from "@/components/home/ClosingCTA";
+import { Hero } from "@/components/home/Hero";
+import ProjectorReel from "@/components/home/projector-reel/ProjectorReel";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
-// Homepage — owned by the homepage team.
+// Figma "Homepage" (28:9). "How it works" is the scroll-driven projector reel.
+// (The earlier film-reel/ and fisheye-reel/ versions are kept in components/home but not used here.)
 export default function Home() {
   return (
-    <main className="font-sans">
-      <Hero />
-      <FilmReel />
-      <section className="px-8 py-40 text-center">
-        <h2 className="font-serif text-[64px] leading-none">Where is home for you?</h2>
-        <Link href="/survey" className="btn font-mono! mt-12">
-          Begin survey ▸
-        </Link>
-      </section>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="flex flex-col gap-40">
+        <Hero />
+        <ProjectorReel />
+        <ClosingCTA />
+      </main>
+      <div className="mt-40">
+        <SiteFooter />
+      </div>
+    </>
   );
 }

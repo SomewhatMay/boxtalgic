@@ -19,8 +19,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${serif.variable} ${mono.variable} ${sans.variable} antialiased`}>{children}</body>
+    // Font vars on <html> so the theme's --font-* (defined on :root) resolve for every rule, not just Tailwind's font-* classes.
+    <html lang="en" className={`${serif.variable} ${mono.variable} ${sans.variable}`}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

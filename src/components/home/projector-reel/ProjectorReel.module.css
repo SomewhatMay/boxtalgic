@@ -12,13 +12,13 @@
 .railTop,
 .railBottom {
   background-repeat: repeat-x;
-  background-size: 56px 64px;
+  background-size: 56px 56px;
 }
 .railTop {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='64'><rect x='17' y='9' width='22' height='28' rx='4.5' fill='%23f1e6d3'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><rect x='17' y='7' width='22' height='26' rx='4.5' fill='%23f1e6d3'/></svg>");
 }
 .railBottom {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='64'><rect x='17' y='27' width='22' height='28' rx='4.5' fill='%23f1e6d3'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><rect x='17' y='23' width='22' height='26' rx='4.5' fill='%23f1e6d3'/></svg>");
 }
 
 .edge {
@@ -49,14 +49,6 @@
 }
 .unexposed {
   background: radial-gradient(ellipse at 50% 50%, #3a2616 0%, #1c120b 70%);
-}
-
-/* Text panel scrim: warm dark on the left, clear by the time it reaches the photo. */
-.scrim {
-  background: linear-gradient(90deg, rgba(14, 8, 4, 0.94) 0%, rgba(14, 8, 4, 0.82) 48%, rgba(14, 8, 4, 0.35) 78%, rgba(14, 8, 4, 0) 100%);
-}
-.scrimMobile {
-  background: linear-gradient(0deg, rgba(14, 8, 4, 0.96) 0%, rgba(14, 8, 4, 0.85) 60%, rgba(14, 8, 4, 0) 100%);
 }
 
 /* Gate weave: the whole strip drifts by a fraction of a pixel, like film in a projector. */
@@ -108,6 +100,11 @@
 .burn {
   background: radial-gradient(ellipse 60% 90% at 100% 50%, rgba(255, 120, 40, 0.7), rgba(255, 170, 90, 0.25) 40%, transparent 70%);
   mix-blend-mode: screen;
+}
+
+/* Grain without movement, for reduced motion. */
+.still {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,14 +9,27 @@
   --color-fog: #ededed;
   --color-rule: #dadad6;
   --color-linen: #f6f5f2;
+  --color-tick: #b5b3ae; /* inactive reel ticks */
+
+  /* Film reel (Figma "How it works — Film reel") */
+  --color-film: #141414;
+  --color-film-base: #2a1c12; /* frame backing */
+  --color-film-amber: #e2a24c; /* edge print */
+  --color-film-cream: #e9ddc9; /* leader print */
+  --color-film-label: #f5e9d6; /* slot labels */
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --font-serif: var(--font-instrument-serif), Georgia, serif; /* headlines, wordmark */
   --font-mono: var(--font-courier-prime), "Courier New", monospace; /* labels, nav, buttons */
   --font-sans: var(--font-montserrat), system-ui, sans-serif; /* body */
 }
 
+/* Site rule: no text renders below 16px. Film-strip edge print is graphic, aria-hidden. */
 body {
-  background: var(--color-paper);
+  background-color: var(--color-paper);
+  /* Faint 1px vertical rules every 64px (#000 at 4%). */
+  background-image: repeating-linear-gradient(to right, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 64px);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -24,8 +37,8 @@ body {
 /* Uppercase Courier label: nav items, meta lines, button text. */
 @utility label {
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 15px;
+  font-size: 16px;
+  line-height: 1.25;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -39,12 +52,50 @@ body {
   padding: 0 32px;
   border: 1px solid var(--color-ink);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  transition: background 150ms, color 150ms;
+  transition: background 300ms var(--ease-out-soft), color 300ms var(--ease-out-soft);
   &:hover {
     background: var(--color-ink);
     color: var(--color-paper);
+  }
+}
+
+/* Hero headline: Figma 120px @ 1440 -> fluid. */
+@utility text-hero {
+  font-family: var(--font-serif);
+  font-size: clamp(56px, 8.333vw, 120px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+@utility text-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.05;
+}
+
+@utility body-copy {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 520px;
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

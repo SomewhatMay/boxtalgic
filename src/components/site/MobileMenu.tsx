@@ -1,0 +1,92 @@
+"use client";
+
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { NAV_LINKS, SITE_NAME, isActive } from "./nav";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+type Props = { open: boolean; onClose: () => void; pathname: string };
+
+/** Full-screen white overlay with stacked serif links (<768px). */
+export function MobileMenu({ open, onClose, pathname }: Props) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.querySelector<HTMLElement>("button, a")?.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "Tab") trapFocus(event, panelRef.current);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          id="mobile-menu"
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+          className="fixed inset-0 z-50 flex flex-col bg-paper px-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6, ease: EASE }}
+        >
+          <div className="flex items-center justify-between h-16">
+            <span className="font-serif text-[28px] leading-none">{SITE_NAME}</span>
+            <button type="button" className="label h-11 px-2 -mr-2" onClick={onClose}>
+              CLOSE
+            </button>
+          </div>
+          <nav aria-label="Primary" className="mt-10">
+            <ul className="flex flex-col gap-4">
+              {NAV_LINKS.map((link) => {
+                const active = isActive(pathname, link.href);
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={onClose}
+                      aria-current={active ? "page" : undefined}
+                      className="font-serif text-[40px] leading-[1.05]"
+                    >
+                      {active ? `● ${link.label}` : link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function trapFocus(event: KeyboardEvent, container: HTMLElement | null) {
+  if (!container) return;
+  const focusables = container.querySelectorAll<HTMLElement>("a[href], button");
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}

@@ -1,40 +1,41 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { HeroMeta } from "./HeroMeta";
+import { ScrollCue } from "./ScrollCue";
 
-const nav = [
-  { label: "Home", href: "/", active: true },
-  { label: "Memories", href: "#" },
-  { label: "For who", href: "#" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "About us", href: "#" },
-  { label: "Begin survey", href: "/survey" },
-];
+const EASE = [0.22, 1, 0.36, 1] as const;
+const LINES = [
+  { text: "EVERY SCENT, SONG AND PLACE" },
+  { text: "STILL" },
+  { text: "REMEMBERS YOU", italic: true },
+] as const;
 
-export default function Hero() {
+/** Figma "Hero" (28:25): three-line serif statement, meta line, BEGIN button. */
+export function Hero() {
   return (
-    <header className="px-8 pt-5">
-      <p className="text-center font-serif text-[28px] leading-9 uppercase">Boxtalgic</p>
-      <nav className="mt-4 grid grid-cols-3 gap-x-6 gap-y-2 md:grid-cols-6">
-        {nav.map((n) => (
-          <Link key={n.label} href={n.href} className="label font-mono! border-b border-rule pb-2 hover:text-muted">
-            {n.active ? "● " : ""}
-            {n.label}
-          </Link>
-        ))}
-      </nav>
-
-      <section className="pt-40 pb-32">
-        <h1 className="font-serif uppercase leading-[0.95] tracking-[-0.01em] text-[clamp(52px,8.4vw,121px)]">
-          Every scent, song and place
-          <br />
-          still
-          <br />
-          <em>remembers you</em>
+    <section className="relative flex h-screen flex-col px-4 pt-[clamp(112px,28vh,256px)] md:px-8">
+      <div className="flex flex-col gap-8">
+        <h1 className="text-hero">
+          {LINES.map((line, i) => (
+            <motion.span
+              key={line.text}
+              className={`block ${"italic" in line ? "italic" : ""}`}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: EASE, delay: i * 0.12 }}
+            >
+              {line.text}
+            </motion.span>
+          ))}
         </h1>
-        <p className="label font-mono! mt-8 text-muted">28 Nov 2026 · Toronto · On this day</p>
-        <Link href="/survey" className="btn font-mono! mt-16">
-          Begin ▸
-        </Link>
-      </section>
-    </header>
+        <HeroMeta />
+      </div>
+      <Link href="/survey" className="btn mt-16 self-start">
+        BEGIN ▸
+      </Link>
+      <ScrollCue />
+    </section>
   );
 }

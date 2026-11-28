@@ -40,9 +40,9 @@ export const chapters: Chapter[] = [
   },
   {
     id: 4,
-    label: "Share your box",
-    heading: "Share your box.",
-    body: "Post your box to the community, the dish, the scent, the stamp, and find others who miss the same place you do.",
+    label: "Share your story",
+    heading: "Share your story.",
+    body: "Pin your box and the journey behind it to the community wall. Read how others carry a bit of home, and find someone who misses the same place you do.",
   },
 ];
 
@@ -72,5 +72,5 @@ export const frames: ReelFrame[] = [
   },
   { chapter: 3, alt: "Photo to come: the box arriving", caption: "AT YOUR DOOR" },
   { chapter: 3, src: "/how-it-works/10-the-table.jpg", alt: "A warm table by a window with snow outside", caption: "FIRST WINTER · A BIT OF HOME", leak: true },
-  { chapter: 4, src: "/how-it-works/11-wall-of-homes.jpg", alt: "Old postcards from different places laid together", caption: "A WALL OF HOMES" },
+  { chapter: 4, src: "/how-it-works/11-wall-of-homes.jpg", alt: "Old postcards from different places laid together", caption: "A WALL OF HOMES", leak: true },
 ];
