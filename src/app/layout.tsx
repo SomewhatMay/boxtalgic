@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Courier_Prime, Instrument_Serif, Montserrat, Noto_Naskh_Arabic, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { LanguageDialog } from "@/components/i18n/LanguageDialog";
 
 const serif = Instrument_Serif({
   variable: "--font-instrument-serif",
@@ -41,6 +42,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="antialiased">
         <I18nProvider>
           {children}
+          {/* First-visit language chooser (replaces the always-visible top-right picker). */}
+          <LanguageDialog />
         </I18nProvider>
       </body>
     </html>

@@ -5,10 +5,7 @@ export type NavLink = { label: string; href: string };
 
 export const NAV_LINKS: readonly NavLink[] = [
   { label: "HOME", href: "/" },
-  { label: "MEMORIES", href: "/memories" },
-  { label: "FOR NEWCOMERS", href: "/for-newcomers" },
   { label: "HOW IT WORKS", href: "/how-it-works" },
-  { label: "ABOUT", href: "/about" },
   { label: "BEGIN SURVEY", href: "/survey" },
 ];
 

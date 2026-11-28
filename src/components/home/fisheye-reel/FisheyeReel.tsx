@@ -156,8 +156,9 @@ export function FisheyeReel({ mobile, reduceMotion = false }: Props) {
 
       {/* Screen-reader mirror of the reel (the canvas is decorative). */}
       <ol className="sr-only">
-        {STEPS.map((s) => (
+        {STEPS.map((s, i) => (
           <li key={s.numeral}>
+            {LOOP_FRAMES[i].alt && <p>{LOOP_FRAMES[i].alt}</p>}
             <p>{s.label}</p>
             <p>{s.heading}</p>
             <p>{s.body}</p>

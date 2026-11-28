@@ -144,7 +144,7 @@ export function ReelDesktop() {
             {REEL_TICKS.map((tick, i) => (
               <li
                 key={tick}
-                className={`w-[170px] shrink-0 font-mono text-[16px] tracking-[0.04em] transition-colors duration-300 ${
+                className={`min-w-0 flex-1 font-mono text-[16px] tracking-[0.04em] transition-colors duration-300 ${
                   active === i + 1 ? "text-ink" : "text-tick"
                 }`}
               >

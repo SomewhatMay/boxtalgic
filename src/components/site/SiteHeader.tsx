@@ -4,13 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MobileMenu } from "./MobileMenu";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { NAV_LINKS, SITE_NAME, isActive } from "./nav";
 
 type Props = {
-  /** fixed overlays the page (home); sticky takes its own space in the flow (survey, memories, checkout). */
+  /** fixed overlays the page (home); sticky takes its own space in the flow (survey, checkout). */
   position?: "fixed" | "sticky";
-  /** Wordmark + language + MENU at every width on a transparent bar, for the immersive /box scene. */
+  /** Wordmark + MENU at every width on a transparent bar, for the immersive /box scene. */
   compact?: boolean;
 };
 
@@ -33,22 +32,36 @@ export function SiteHeader({ position = "fixed", compact = false }: Props) {
         compact ? "border-transparent bg-transparent" : `bg-paper ${scrolled ? "border-rule" : "border-transparent"}`
       }`}
     >
-      {/* Desktop: centred wordmark over a 6-cell nav. */}
-      <div className={`relative hidden flex-col items-center gap-4 px-8 pt-5 ${compact ? "" : "md:flex"}`}>
-        <div className="absolute end-8 top-5">
-          <LanguagePicker />
-        </div>
+      {/* Desktop: one bar. Wordmark at the start, links at the end, survey as the outlined call to action. */}
+      <div className={`hidden h-20 items-center ${compact ? "" : "md:flex"} justify-between gap-8 px-8`}>
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>
-        <nav aria-label="Primary" className="w-full">
-          <ul className="flex w-full gap-6">
+        <nav aria-label="Primary">
+          <ul className="flex items-center gap-8">
             {NAV_LINKS.map((link) => {
               const active = isActive(pathname, link.href);
+              const cta = link.href === "/survey";
               return (
-                <li key={link.href} className="flex-1 min-w-0 border-b border-rule pb-2">
-                  <Link href={link.href} aria-current={active ? "page" : undefined} className="label block">
-                    {active ? `● ${link.label}` : link.label}
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={
+                      cta
+                        ? "label inline-flex h-11 items-center gap-2 border border-ink px-5 transition-colors duration-300 hover:bg-ink hover:text-paper"
+                        : `label inline-flex h-11 items-center underline-offset-[6px] hover:underline ${active ? "underline" : ""}`
+                    }
+                  >
+                    {cta ? (
+                      <>
+                        {link.label} <span aria-hidden className="inline-block rtl:-scale-x-100">▸</span>
+                      </>
+                    ) : active ? (
+                      `● ${link.label}`
+                    ) : (
+                      link.label
+                    )}
                   </Link>
                 </li>
               );
@@ -62,7 +75,6 @@ export function SiteHeader({ position = "fixed", compact = false }: Props) {
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>
-        <LanguagePicker className="ms-auto me-2" />
         <button
           type="button"
           className="label h-11 px-2 -mr-2"
