@@ -150,4 +150,11 @@ export const zh: Record<DictKey, string> = {
   "dictation.unavailable": "此浏览器不支持语音输入——请使用 Chrome 或 Edge，或直接打字。",
   "map.unavailable": "地图暂不可用——直接输入地点即可",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "选择菜品",
+  "box.opening": "正在打开你的盒子",
+  "box.canvas.soy": "BOXTALGIC / 大豆蜡",
+  "box.canvas.pantry": "BOXTALGIC / 香料柜",
+  // box-scene
+  "box.tapToOpen": "轻触打开",
 };

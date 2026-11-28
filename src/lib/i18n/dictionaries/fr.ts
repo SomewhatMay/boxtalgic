@@ -150,4 +150,11 @@ export const fr: Record<DictKey, string> = {
   "dictation.unavailable": "La saisie vocale n’est pas disponible dans ce navigateur — essayez Chrome ou Edge, ou écrivez.",
   "map.unavailable": "Carte indisponible — tapez simplement le lieu",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "Choisissez votre plat",
+  "box.opening": "Ouverture de votre boîte",
+  "box.canvas.soy": "BOXTALGIC / CIRE DE SOJA",
+  "box.canvas.pantry": "BOXTALGIC / ÉPICERIE",
+  // box-scene
+  "box.tapToOpen": "Touchez pour ouvrir",
 };

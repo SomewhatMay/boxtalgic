@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "@/components/i18n/I18nProvider";
 import { Html } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -7,20 +8,21 @@ import { ITEM_RISE_DUR, clamp01, easeOutCubic, lerp } from "./helpers";
 
 import { useRevealTime } from "./stage/RevealClock";
 
-const FOCUS_DIST = 4.2;
+export const FOCUS_DIST = 4.2;
 
 /** World-space point in front of the camera, centred in the space the detail panel leaves free. */
-function focusPoint(camera: THREE.Camera, size: { width: number; height: number }, out: THREE.Vector3) {
+function focusPoint(camera: THREE.Camera, size: { width: number; height: number }, rtl: boolean, out: THREE.Vector3) {
   const fov = ((camera as THREE.PerspectiveCamera).fov * Math.PI) / 180;
   const vh = 2 * FOCUS_DIST * Math.tan(fov / 2);
   const vw = vh * (size.width / size.height);
   const mobile = size.width < 768;
   const panelPx = Math.min(480, size.width * 0.45);
-  const x = mobile ? 0 : -(panelPx / size.width / 2) * vw;
-  const y = mobile ? vh * 0.29 : 0;
+  const x = mobile ? 0 : (rtl ? 1 : -1) * (panelPx / size.width / 2) * vw;
+  // mobile: the panel covers the lower ~58%, so the item sits small in the band above it
+  const y = mobile ? vh * 0.25 : 0;
   out.set(x, y, -FOCUS_DIST);
   camera.localToWorld(out);
-  return mobile ? 0.62 : 1;
+  return mobile ? 0.42 : 1;
 }
 
 type Props = {
@@ -41,6 +43,7 @@ type Props = {
 };
 
 export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, tilt, phase, focusedId, onSelect, labels, children }: Props) {
+  const { dir } = useLocale();
   const time = useRevealTime();
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
@@ -78,10 +81,10 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
     let s: number;
 
     if (isFocused) {
-      s = focusScale * focusPoint(camera, size, target);
+      s = focusScale * focusPoint(camera, size, dir === "rtl", target);
     } else if (dimmed) {
-      target.set(slot.x * 1.45, slot.y - 0.2 + bob, slot.z - 2.6);
-      s = scale * 0.55;
+      target.set(slot.x * 1.08, slot.y - 0.12 + bob, slot.z - 1.25);
+      s = scale * 0.92;
     } else {
       // rise out of the box on an arc, overshoot a touch, then settle and bob
       target.set(
@@ -122,12 +125,12 @@ export function Artefact({ id, label, slot, delay, scale, focusScale, labelY, ti
 
   const over = (ev: ThreeEvent<PointerEvent>) => {
     ev.stopPropagation();
-    if (readyRef.current && !isFocused) setHovered(true);
+    if (readyRef.current && !focusedId) setHovered(true);
   };
   const out = () => setHovered(false);
   const click = (ev: ThreeEvent<MouseEvent>) => {
     ev.stopPropagation();
-    if (!readyRef.current) return;
+    if (!readyRef.current || dimmed) return;
     setHovered(false);
     onSelect(id);
   };

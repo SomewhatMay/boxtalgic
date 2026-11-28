@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { useLocale } from "@/components/i18n/I18nProvider";
 import * as THREE from "three";
 import type { Candle } from "@/lib/types";
 import { candleLabel, grainMap } from "./textures";
@@ -76,6 +77,7 @@ const haloShader = {
 };
 
 export function CandleJar({ candle }: { candle: Candle }) {
+  const { locale } = useLocale();
   const flame = useRef<THREE.Group>(null),
     light = useRef<THREE.PointLight>(null);
   useFrame(({ clock }) => {
@@ -104,7 +106,7 @@ export function CandleJar({ candle }: { candle: Candle }) {
       </mesh>
       <mesh position-y={0.287}>
         <cylinderGeometry args={[0.315, 0.306, 0.253, 48, 1, true, -0.89, 1.78]} />
-        <meshStandardMaterial map={candleLabel(candle)} roughness={0.89} />
+        <meshStandardMaterial map={candleLabel(candle, locale)} roughness={0.89} />
       </mesh>
       <mesh geometry={wax} position-y={0.023}>
         <meshPhysicalMaterial

@@ -161,6 +161,13 @@ export const en = {
   "dictation.unavailable": "Voice input isn’t available in this browser — try Chrome or Edge, or just type.",
   "map.unavailable": "Map unavailable — just type it in",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "Choose your dish",
+  "box.opening": "Opening your box",
+  "box.canvas.soy": "BOXTALGIC / SOY WAX",
+  "box.canvas.pantry": "BOXTALGIC / PANTRY",
+  // box-scene
+  "box.tapToOpen": "Tap to open",
 };
 
 export type DictKey = keyof typeof en;

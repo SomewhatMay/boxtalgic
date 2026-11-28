@@ -151,4 +151,11 @@ export const ur: Record<DictKey, string> = {
   "dictation.unavailable": "اس براؤزر میں آواز سے لکھنا دستیاب نہیں — Chrome یا Edge آزمائیں، یا ٹائپ کریں۔",
   "map.unavailable": "نقشہ دستیاب نہیں — بس جگہ کا نام لکھ دیں",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "اپنا پکوان چنیں",
+  "box.opening": "آپ کا ڈبہ کھل رہا ہے",
+  "box.canvas.soy": "BOXTALGIC / سویا موم",
+  "box.canvas.pantry": "BOXTALGIC / مصالحہ گھر",
+  // box-scene
+  "box.tapToOpen": "کھولنے کے لیے تھپتھپائیں",
 };

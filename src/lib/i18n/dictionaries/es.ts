@@ -150,4 +150,11 @@ export const es: Record<DictKey, string> = {
   "dictation.unavailable": "La entrada por voz no está disponible en este navegador — prueba Chrome o Edge, o escribe.",
   "map.unavailable": "Mapa no disponible — escribe el lugar",
   // end survey-finish
+  // box-finish
+  "options.chooseDish": "Elige tu plato",
+  "box.opening": "Abriendo tu caja",
+  "box.canvas.soy": "BOXTALGIC / CERA DE SOJA",
+  "box.canvas.pantry": "BOXTALGIC / DESPENSA",
+  // box-scene
+  "box.tapToOpen": "Toca para abrir",
 };

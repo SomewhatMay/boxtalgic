@@ -1,5 +1,4 @@
 "use client";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -7,51 +6,74 @@ import { mockBox } from "@/lib/mockBox";
 import { loadBox, saveBox } from "@/lib/session";
 import type { Box } from "@/lib/types";
 import { FocusPanel } from "./FocusPanel";
-import { fontVars } from "./fontVars";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { buildItems } from "./helpers";
 import Scene from "./Scene";
+import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 
 // Rendered client-only (see BoxClient), so sessionStorage is safe to read during init.
 export default function BoxReveal() {
+  const t = useT();
+  const { dir } = useLocale();
   const [box, setBox] = useState(() => loadBox() ?? mockBox);
   const changeBox = useCallback((b: Box) => {
     setBox(b); // recipe/candle swaps from FocusPanel
     saveBox(b);
   }, []);
-  const items = useMemo(() => buildItems(box), [box]);
+  const items = useMemo(() => buildItems(box, t), [box, t]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [run, setRun] = useState(0); // bump to replay the opening
   const [revealed, setRevealed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const open = useCallback(() => { if (ready) setOpened(true); }, [ready]);
   const labels = useRef<HTMLDivElement>(null);
 
   const focusedIndex = items.findIndex((i) => i.id === focusedId);
   const focused = focusedIndex >= 0 ? items[focusedIndex] : null;
   const clear = useCallback(() => setFocusedId(null), []);
 
-  useEffect(() => {
-    setRevealed(false);
-  }, [run]);
   const onDone = useCallback(() => setRevealed(true), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!opened && (e.key === "Enter" || e.key === " ") && (e.target === document.body || e.target === document.documentElement)) {
+        e.preventDefault();
+        open();
+      }
       if (e.key === "Escape") setFocusedId(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [opened, open]);
 
-  const dark = focused !== null;
-  const tone = `transition-colors duration-700 ${dark ? "text-paper" : "text-ink"}`;
+  const inFocus = focused !== null;
+  const tone = `transition-colors duration-700 ${inFocus ? "text-ink/70" : "text-ink"}`;
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-linen" style={fontVars}>
+    <main className={`fixed inset-0 overflow-hidden bg-black font-sans ${opened ? "" : "z-[60]"}`}>
       <div className="absolute inset-0">
-        <Scene key={run} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
+        <Scene key={run} ready={ready} opened={opened} onReady={onReady} onOpen={open} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
       </div>
 
       <div ref={labels} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
 
+      {!opened && <button type="button" onClick={open} disabled={!ready}
+        className={`label absolute left-1/2 top-[76%] z-20 -translate-x-1/2 cursor-pointer whitespace-nowrap px-5 py-3 text-[#efcc98] transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+        {t("box.tapToOpen")}
+      </button>}
+
+      {opened && <>
+      {/* bloom flash: light pours out of the box, washes the frame, then settles */}
+      <motion.div
+        aria-hidden
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.92, 0.6, 0] }}
+        transition={{ duration: 1.9, times: [0, 0.16, 0.42, 1], ease: "easeOut" }}
+        className="pointer-events-none absolute inset-0 z-[15]"
+        style={{ background: "radial-gradient(ellipse at 50% 52%, #fffaf0 0%, #fff1cf 32%, rgba(255,236,196,0.72) 70%, rgba(246,245,242,0.5) 100%)" }}
+      />
       {/* header */}
       <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-start gap-2 px-8 pt-7 sm:flex-row sm:justify-between ${tone}`}>
         <Link href="/" className="pointer-events-auto font-serif text-[30px] leading-none">
@@ -59,11 +81,11 @@ export default function BoxReveal() {
         </Link>
         <motion.p
           initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: dark ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.8, delay: dark ? 0 : 0.3 }}
-          className="label sm:pt-2 sm:text-right"
+          animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
+          transition={{ duration: 0.8, delay: inFocus ? 0 : 0.9 }}
+          className="label sm:pt-2 sm:text-end"
         >
-          Your box · {box.place}
+          {t("box.header", { place: box.place })}
         </motion.p>
         <LanguagePicker className="pointer-events-auto sm:order-last" />
       </header>
@@ -71,43 +93,47 @@ export default function BoxReveal() {
       {/* summary + hint */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: dark ? 0 : 1, y: 0 }}
-        transition={{ duration: 0.9, delay: dark ? 0 : 0.6 }}
-        className="pointer-events-none absolute bottom-0 left-0 z-20 max-w-[460px] px-8 pb-[50px] sm:pb-8"
+        animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
+        transition={{ duration: 0.9, delay: inFocus ? 0 : 1.1 }}
+        className="pointer-events-none absolute bottom-0 start-0 z-20 max-w-[460px] px-8 sm:max-w-[min(460px,36vw)] pb-[50px] sm:pb-8"
       >
         <p className="hidden font-serif text-[22px] italic leading-snug text-ink/85 sm:block md:text-[26px]">{box.summary}</p>
         <div className="mt-4 flex items-center gap-5">
           <motion.span animate={{ opacity: revealed ? 1 : 0 }} transition={{ duration: 0.8 }} className="label text-muted">
-            Tap to look closer
+            {t("box.tapToLook")}
           </motion.span>
           <button
             onClick={() => {
               setFocusedId(null);
+              setReady(false);
+              setOpened(false);
+              setRevealed(false);
               setRun((r) => r + 1);
             }}
-            className={`label pointer-events-auto hidden text-muted underline-offset-4 sm:inline hover:text-ink hover:underline ${dark ? "pointer-events-none" : ""}`}
+            className={`label pointer-events-auto text-muted underline-offset-4 hover:text-ink hover:underline ${inFocus ? "pointer-events-none" : ""}`}
           >
-            Replay
+            {t("box.replay")}
           </button>
         </div>
       </motion.div>
 
       {/* continue */}
       <AnimatePresence>
-        {!dark && (
+        {!inFocus && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.4 } }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: 1.2 } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
-            className="fixed bottom-8 right-8 z-20"
+            className="fixed bottom-8 end-8 z-20"
           >
             <Link href="/checkout" className="btn bg-paper">
-              Continue →
+              {t("common.continue")} {dir === "rtl" ? "←" : "→"}
             </Link>
           </motion.div>
         )}
       </AnimatePresence>
 
+      </>}
       {/* focus detail */}
       <AnimatePresence>
         {focused && <FocusPanel box={box} item={focused} index={focusedIndex} total={items.length} onClose={clear} onChange={changeBox} />}

@@ -7,11 +7,11 @@ import { prepareBoxAssets } from "./assets";
 const Time = createContext({ current: 0 });
 export const useRevealTime = () => useContext(Time);
 
-export function RevealClock({ box, duration, onDone, children }: {
-  box: Box; duration: number; onDone: () => void; children: ReactNode;
+export function RevealClock({ box, duration, onDone, opened, onReady, children }: {
+  opened: boolean; onReady: () => void; box: Box; duration: number; onDone: () => void; children: ReactNode;
 }) {
   const elapsed = useRef(0);
-  const running = useRef(false);
+  const initialBox = useRef(box);
   const done = useRef(false);
   const { gl, scene, camera } = useThree();
   useEffect(() => {
@@ -24,8 +24,7 @@ export function RevealClock({ box, duration, onDone, children }: {
         frame = requestAnimationFrame(start);
         return;
       }
-      performance.mark("box-reveal-start");
-      running.current = true;
+      onReady();
     }
     async function warm() {
       const hidden: THREE.Object3D[] = [];
@@ -51,7 +50,7 @@ export function RevealClock({ box, duration, onDone, children }: {
       fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
       context.flush();
     }
-    prepareBoxAssets(box).then(() => {
+    prepareBoxAssets(initialBox.current).then(() => {
       if (cancelled) return;
       frame = requestAnimationFrame(() => {
         warm().catch(error => console.warn("Box warm-up", error)).finally(() => {
@@ -61,14 +60,13 @@ export function RevealClock({ box, duration, onDone, children }: {
     });
     return () => {
       cancelled = true;
-      running.current = false;
       cancelAnimationFrame(frame);
       if (fence) context.deleteSync(fence);
     };
-  }, [box, camera, gl, scene]);
+  }, [onReady, camera, gl, scene]);
 
   useFrame((_, dt) => {
-    if (!running.current) return;
+    if (!opened) return;
     elapsed.current += Math.min(dt, 0.08);
     if (!done.current && elapsed.current >= duration) {
       done.current = true;
