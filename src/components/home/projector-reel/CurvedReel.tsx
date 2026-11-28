@@ -54,9 +54,17 @@ export default function CurvedReel() {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    // A layout change rebuilds the whole WebGL reel, so ignore sub-pixel jitter and only react to
+    // real size changes (window resize, rotation).
+    let last = "";
     const ro = new ResizeObserver(([e]) => {
-      const { width, height } = e.contentRect;
-      if (width > 0 && height > 0) setLayout(computeLayout(width, height, frames.length));
+      const width = Math.round(e.contentRect.width);
+      const height = Math.round(e.contentRect.height);
+      const key = `${width}x${height}`;
+      if (width > 0 && height > 0 && key !== last) {
+        last = key;
+        setLayout(computeLayout(width, height, frames.length));
+      }
     });
     ro.observe(stage);
     return () => ro.disconnect();
@@ -174,9 +182,20 @@ export default function CurvedReel() {
 
         {/* One heading + one line; then the closing call to action */}
         <div className="relative px-4 pb-12 pt-4 text-center md:px-8">
-          <motion.div style={pinned ? { x: textX, opacity: textOpacity } : undefined}>
+          {/* All captions share one grid cell; invisible copies of every chapter hold it at the tallest
+              caption's height. Otherwise a 1-line vs 2-line caption resized the canvas above, and each
+              resize rebuilt the whole WebGL reel (a ~170ms freeze at every step change). */}
+          <motion.div className="grid" style={pinned ? { x: textX, opacity: textOpacity } : undefined}>
+            {chapters.map((c) => (
+              <div key={c.id} aria-hidden className="invisible [grid-area:1/1]">
+                <p className="font-serif text-[clamp(36px,4vw,56px)] leading-[1.05]">
+                  {c.id}. {c.heading}
+                </p>
+                <p className="mx-auto mt-3 max-w-[640px] font-mono text-[18px] leading-[1.5]">{c.line}</p>
+              </div>
+            ))}
             <AnimatePresence mode="wait">
-              <motion.div key={chapter.id} {...fade}>
+              <motion.div key={chapter.id} className="[grid-area:1/1]" {...fade}>
                 <h2 id="hiw-heading" className="font-serif text-[clamp(36px,4vw,56px)] leading-[1.05]">
                   {chapter.id}. {chapter.heading}
                 </h2>
