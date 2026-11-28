@@ -16,7 +16,7 @@ export function DictationButton({ dictation }: { dictation: Dictation }) {
       aria-pressed={listening}
       aria-label={t(listening ? "dictation.stop" : "dictation.start")}
       title={t(listening ? "dictation.stop" : "dictation.start")}
-      className={`relative grid size-12 shrink-0 place-items-center border transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+      className={`relative grid size-[49px] shrink-0 sm:size-[55px] place-items-center border transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink ${
         listening ? "border-ink bg-ink text-paper" : "border-rule text-ink hover:border-ink"
       }`}
     >
