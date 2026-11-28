@@ -47,7 +47,13 @@ export function ReelDesktop() {
   const rawX = useTransform(scrollYProgress, (p) => mappingRef.current(p));
   const x = useSpring(rawX, { stiffness: 80, damping: 20 });
 
-  useMotionValueEvent(scrollYProgress, "change", (p) => setActive(Math.round(p * LAST)));
+  const activeRef = useRef(0);
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    const next = Math.round(p * LAST);
+    if (next === activeRef.current) return; // only re-render when the step changes
+    activeRef.current = next;
+    setActive(next);
+  });
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -82,12 +88,12 @@ export function ReelDesktop() {
               {state.counter}
             </p>
             <div className="relative mt-[13px] h-px bg-rule">
-              <motion.div className="absolute inset-0 origin-left bg-ink" style={{ scaleX: scrollYProgress }} />
+              <motion.div className="absolute inset-0 origin-left bg-ink will-change-transform" style={{ scaleX: scrollYProgress }} />
             </div>
           </div>
         </div>
 
-        <div ref={stageRef} className="relative min-h-0 flex-1">
+        <div ref={stageRef} className="relative min-h-0 flex-1 [contain:strict]">
           <div
             className="absolute left-0 top-1/2"
             style={{
@@ -97,7 +103,7 @@ export function ReelDesktop() {
               transform: `translateY(-50%) scale(${scale}) rotate(${STRIP.tiltDeg}deg)`,
             }}
           >
-            <motion.div style={{ x }}>
+            <motion.div className="will-change-transform" style={{ x }}>
               <FilmStrip />
             </motion.div>
           </div>

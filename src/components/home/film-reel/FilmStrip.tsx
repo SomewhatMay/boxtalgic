@@ -1,20 +1,20 @@
 import Image from "next/image";
+import { memo } from "react";
 import { SITE_NAME } from "@/components/site/nav";
 import { REEL_FRAMES, STRIP } from "@/lib/reel";
 import { FilmFrame } from "./FilmFrame";
 
 // Figma "Film / Reel strip" (46:94), laid out in Figma px (6640 × 488).
-const PERF_PITCH = 60;
 const PERF_FIRST_X = 14;
 const PERF_TOP_ROW_START_X = 314; // the curled leader has no top perforations before this
-const PERF_XS = Array.from(
-  { length: Math.floor((STRIP.width - PERF_FIRST_X) / PERF_PITCH) + 1 },
-  (_, i) => PERF_FIRST_X + i * PERF_PITCH,
-).filter((x) => x + 22 <= STRIP.width);
+// One 22×30 hole (rounded, soft inset shadow) per 60px tile (the perforation pitch), repeated along x.
+const PERF_TILE =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='rgba(0,0,0,0.22)'/><stop offset='0.17' stop-color='rgba(0,0,0,0)'/></linearGradient></defs><rect width='22' height='30' rx='4' fill='white'/><rect width='22' height='30' rx='4' fill='url(%23s)'/></svg>\")";
 
 const EDGE = "absolute font-mono whitespace-nowrap";
 
-export function FilmStrip() {
+/** Static strip artwork; memoised so scroll-driven state never re-renders it. */
+export const FilmStrip = memo(function FilmStrip() {
   return (
     <div aria-hidden className="relative" style={{ width: STRIP.width, height: STRIP.height }}>
       <div className="absolute" style={{ inset: "-4.1% -0.72% -15.57% -0.72%" }}>
@@ -32,16 +32,12 @@ export function FilmStrip() {
             height: STRIP.frameHeight,
           }}
         >
-          <FilmFrame frame={frame} className="size-full" />
+          <FilmFrame frame={frame} className="size-full" hoverReveal={false} />
         </div>
       ))}
 
-      {PERF_XS.map((x) => (
-        <div key={x}>
-          {x >= PERF_TOP_ROW_START_X && <Perforation x={x} y={12} />}
-          <Perforation x={x} y={446} />
-        </div>
-      ))}
+      <PerforationRow x={PERF_TOP_ROW_START_X} y={12} />
+      <PerforationRow x={PERF_FIRST_X} y={446} />
 
       {REEL_FRAMES.map((_, i) => {
         const base = i * STRIP.framePitch;
@@ -82,13 +78,13 @@ export function FilmStrip() {
       </div>
     </div>
   );
-}
+});
 
-function Perforation({ x, y }: { x: number; y: number }) {
+function PerforationRow({ x, y }: { x: number; y: number }) {
   return (
     <div
-      className="absolute h-[30px] w-[22px] rounded-[4px] bg-white shadow-[inset_0_2px_3px_rgba(0,0,0,0.22)]"
-      style={{ left: x, top: y }}
+      className="absolute h-[30px]"
+      style={{ left: x, top: y, width: STRIP.width - x, backgroundImage: PERF_TILE, backgroundRepeat: "repeat-x" }}
     />
   );
 }

@@ -8,9 +8,15 @@ const VIGNETTE =
 const LIGHT_LEAK =
   "url(\"data:image/svg+xml;utf8,<svg viewBox='0 0 540 360' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect width='100%' height='100%' fill='url(%23g)'/><defs><radialGradient id='g' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(20.769 0 0 20 0 100)'><stop stop-color='rgba(255,90,20,0.9)' offset='0'/><stop stop-color='rgba(255,119,42,0.65)' offset='0.2'/><stop stop-color='rgba(255,148,64,0.4)' offset='0.4'/><stop stop-color='rgba(255,192,112,0)' offset='1'/></radialGradient></defs></svg>\")";
 
-type Props = { frame: ReelFrame; className?: string; sizes?: string };
+type Props = {
+  frame: ReelFrame;
+  className?: string;
+  sizes?: string;
+  /** Fade the grade on hover. Off inside the moving strip: it forces repaints while scrolling. */
+  hoverReveal?: boolean;
+};
 
-export function FilmFrame({ frame, className = "", sizes = "540px" }: Props) {
+export function FilmFrame({ frame, className = "", sizes = "540px", hoverReveal = true }: Props) {
   return (
     <div className={`group relative overflow-hidden bg-film-base ${className}`}>
       {frame.src ? (
@@ -21,7 +27,9 @@ export function FilmFrame({ frame, className = "", sizes = "540px" }: Props) {
       {/* Colour grade: eases off on desktop hover to reveal full colour. */}
       <div
         aria-hidden
-        className="absolute inset-0 transition-opacity duration-[900ms] ease-out-soft md:group-hover:opacity-0"
+        className={`absolute inset-0 ${
+          hoverReveal ? "transition-opacity duration-[900ms] ease-out-soft md:group-hover:opacity-0" : ""
+        }`}
       >
         <div className="absolute inset-0 bg-[#33261c] mix-blend-lighten" />
         <div className="absolute inset-0 bg-[#d08a3c] mix-blend-soft-light opacity-35" />
