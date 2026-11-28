@@ -55,7 +55,7 @@ function CameraRig({ focused }: { focused: boolean }) {
     const dolly = Math.exp(-time.current * 0.8);
     const baseZ = portrait ? 15 - 6 * dolly : 9.2 - 2.3 * dolly;
     const baseY = portrait ? 3.4 : 2.9;
-    const px = focused ? 0 : 0.65 + dolly * 0.55 + state.pointer.x * 0.35;
+    const px = focused ? 0 : 1.15 + dolly * 1.85 + state.pointer.x * 0.35;
     const py = focused ? 0 : state.pointer.y * 0.18;
     cam.position.x = THREE.MathUtils.damp(cam.position.x, px, 2, dt);
     cam.position.y = THREE.MathUtils.damp(cam.position.y, baseY + py, 2, dt);
@@ -206,7 +206,7 @@ export default function Scene(props: SceneProps & { onClear: () => void; onDone:
         <AdaptiveResolution />
         <Atmosphere />
         <CameraRig focused={focused} />
-        <BoxModel ready={props.ready} opened={props.opened} onOpen={props.onOpen} place={props.box.place} focused={focused} />
+        <BoxModel ready={props.ready} opened={props.opened} onOpen={props.onOpen} place={props.box.place} />
         <Artefacts box={props.box} items={props.items} focusedId={props.focusedId} onSelect={props.onSelect} labels={props.labels} />
         <Tabletop />
         <FocusLens focused={focused} />

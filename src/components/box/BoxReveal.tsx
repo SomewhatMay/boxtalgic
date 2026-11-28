@@ -33,7 +33,6 @@ export default function BoxReveal() {
   const focused = focusedIndex >= 0 ? items[focusedIndex] : null;
   const clear = useCallback(() => setFocusedId(null), []);
 
-
   const onDone = useCallback(() => setRevealed(true), []);
 
   useEffect(() => {
@@ -48,11 +47,11 @@ export default function BoxReveal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [opened, open]);
 
-  const dark = focused !== null;
-  const tone = `transition-colors duration-700 ${dark ? "text-ink/70" : "text-ink"}`;
+  const inFocus = focused !== null;
+  const tone = `transition-colors duration-700 ${inFocus ? "text-ink/70" : "text-ink"}`;
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-black font-sans">
+    <main className={`fixed inset-0 overflow-hidden bg-black font-sans ${opened ? "" : "z-[60]"}`}>
       <div className="absolute inset-0">
         <Scene key={run} ready={ready} opened={opened} onReady={onReady} onOpen={open} onDone={onDone} labels={labels} box={box} items={items} focusedId={focusedId} onSelect={setFocusedId} onClear={clear} />
       </div>
@@ -72,8 +71,8 @@ export default function BoxReveal() {
         </Link>
         <motion.p
           initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: dark ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.8, delay: dark ? 0 : 0.3 }}
+          animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
+          transition={{ duration: 0.8, delay: inFocus ? 0 : 0.3 }}
           className="label sm:pt-2 sm:text-end"
         >
           {t("box.header", { place: box.place })}
@@ -83,8 +82,8 @@ export default function BoxReveal() {
       {/* summary + hint */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: dark ? 0 : 1, y: 0 }}
-        transition={{ duration: 0.9, delay: dark ? 0 : 0.6 }}
+        animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
+        transition={{ duration: 0.9, delay: inFocus ? 0 : 0.6 }}
         className="pointer-events-none absolute bottom-0 start-0 z-20 max-w-[460px] px-8 pb-[50px] sm:pb-8"
       >
         <p className="hidden font-serif text-[22px] italic leading-snug text-ink/85 sm:block md:text-[26px]">{box.summary}</p>
@@ -100,7 +99,7 @@ export default function BoxReveal() {
               setRevealed(false);
               setRun((r) => r + 1);
             }}
-            className={`label pointer-events-auto text-muted underline-offset-4 hover:text-ink hover:underline ${dark ? "pointer-events-none" : ""}`}
+            className={`label pointer-events-auto text-muted underline-offset-4 hover:text-ink hover:underline ${inFocus ? "pointer-events-none" : ""}`}
           >
             {t("box.replay")}
           </button>
@@ -109,7 +108,7 @@ export default function BoxReveal() {
 
       {/* continue */}
       <AnimatePresence>
-        {!dark && (
+        {!inFocus && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.4 } }}

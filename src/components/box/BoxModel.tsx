@@ -1,9 +1,10 @@
 "use client";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { extend } from "@react-three/fiber";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { useCursor } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { LID_OPEN_AT, LID_OPEN_DUR, LID_WIGGLE_AT, clamp01, easeOutBack, useCanvasTexture, wrap } from "./helpers";
 
@@ -19,10 +20,9 @@ const LW = BOX_W + LIP * 2;
 const LD = BOX_D + LIP * 2;
 const OPEN_ANGLE = -1.92; // radians, lid leans back past vertical
 
+const RoundedBoard = extend(RoundedBoxGeometry);
 function Board({ args }: { args: [number, number, number] }) {
-  const [w, h, d] = args;
-  const geometry = useMemo(() => new RoundedBoxGeometry(w, h, d, 2, 0.014), [w, h, d]);
-  return <primitive attach="geometry" object={geometry} />;
+  return <RoundedBoard args={[...args, 2, 0.014]} />;
 }
 
 function tissue() {
@@ -30,8 +30,9 @@ function tissue() {
   const p = sheet.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i);
-    const fold = Math.abs(Math.sin(6 * x + 2 * y + Math.sin(y * 3)));
-    p.setZ(i, 0.13 * fold + 0.025 * Math.sin(12 * y - x * 3));
+    const crease = Math.abs(x + 0.31 * y + 0.17 * Math.sin(4 * y));
+    const ridge = Math.exp(-4 * crease) * (0.15 + 0.07 * y);
+    p.setZ(i, ridge + 0.042 * Math.sin(4 * y - 2 * x) + 0.022 * Math.cos(6 * x + y));
   }
   sheet.computeVertexNormals();
   return sheet;
@@ -73,7 +74,7 @@ function useCardboard() {
   }, []);
 }
 
-export function BoxModel({ place, ready, opened, onOpen }: { place: string; focused: boolean; ready: boolean; opened: boolean; onOpen: () => void }) {
+export function BoxModel({ place, ready, opened, onOpen }: { place: string; ready: boolean; opened: boolean; onOpen: () => void }) {
   const time = useRevealTime();
   const root = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
@@ -83,9 +84,26 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; focu
     uniforms: { power: { value: 0.2 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
     vertexShader: `varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec2 v; uniform float power; void main(){float d=abs(v.y-.5)*2.; float core=exp(-d*47.); float haze=exp(-d*5.)*(1.-d); gl_FragColor=vec4(mix(vec3(1.,.32,.055),vec3(1.,.87,.58),core), power*(core+.50*haze));}`,
+    fragmentShader: `varying vec2 v; uniform float power; void main(){float d=abs(v.y-.5)*2.; float core=exp(-d*26.); float haze=exp(-d*5.)*(1.-d); gl_FragColor=vec4(mix(vec3(1.,.32,.055),vec3(1.,.87,.58),core), power*(core+.64*haze));}`,
   }), []);
+  const spill = useRef<THREE.Group>(null);
+  const burst = useRef<THREE.SpriteMaterial>(null);
+  const halo = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 128;
+    const ink = canvas.getContext("2d")!;
+    const falloff = ink.createRadialGradient(64, 64, 0, 64, 64, 64);
+    falloff.addColorStop(0, "#fff8de");
+    falloff.addColorStop(0.18, "rgba(255,222,137,.82)");
+    falloff.addColorStop(0.48, "rgba(255,165,73,.27)");
+    falloff.addColorStop(1, "rgba(255,141,53,0)");
+    ink.fillStyle = falloff; ink.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(canvas);
+  }, []);
   const { outer, inner, flute } = useCardboard();
+  useEffect(() => () => {
+    glow.dispose(); halo.dispose(); flute.dispose(); outer.map?.dispose(); outer.dispose(); inner.dispose();
+  }, [flute, glow, halo, inner, outer]);
   const t = useT();
   const { locale } = useLocale();
   const placeUpper = place.toUpperCase();
@@ -158,12 +176,22 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; focu
       const pulse = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 1.8);
       const lift = opened ? 0 : 0.008 * pulse + (hover && ready ? 0.055 : 0);
       root.current.position.y = THREE.MathUtils.damp(root.current.position.y, lift, 7, dt);
+      if (burst.current) burst.current.opacity = THREE.MathUtils.smoothstep(t, 0.13, 0.38) * (1 - THREE.MathUtils.smoothstep(t, 0.48, 1.22));
+      if (spill.current) spill.current.visible = t < 1.22;
       glow.uniforms.power.value = (ready ? 0.85 + 0.25 * pulse : 0.36) * (1 - THREE.MathUtils.smoothstep(t, 0.25, 1.05));
     }
   });
 
   return (
     <group ref={root} onClick={ready && !opened ? onOpen : undefined} onPointerOver={() => setHover(true)} onPointerOut={() => setHover(false)}>
+      <group ref={spill}>
+        {/* Reflected seam light grazes the stock and reveals the silhouette. */}
+        <pointLight position={[-0.55, BOX_H + 0.19, BOX_D / 2 + 0.49]} intensity={ready ? 0.38 : 0.14} color="#ffab59" distance={3.6} />
+        <pointLight position={[BOX_W / 2 + 0.36, BOX_H + 0.11, 0.18]} intensity={ready ? 0.21 : 0.07} color="#ff9d4a" distance={2.8} />
+        <sprite position={[0, BOX_H + 0.28, 0]} scale={[5.8, 4, 1]} renderOrder={2}>
+          <spriteMaterial ref={burst} map={halo} opacity={0} transparent blending={THREE.AdditiveBlending} depthWrite={false} />
+        </sprite>
+      </group>
       {/* base */}
       <mesh position={[0, T / 2, 0]} material={outer}>
         <Board args={[BOX_W, T, BOX_D]} />
@@ -214,10 +242,10 @@ export function BoxModel({ place, ready, opened, onOpen }: { place: string; focu
           </mesh>
           <group position-y={T - SKIRT}>
             <mesh position={[0, 0, LD + 0.002]} material={glow}>
-              <planeGeometry args={[LW - 0.018, 0.27]} />
+              <planeGeometry args={[LW - 0.018, 0.36]} />
             </mesh>
             {[-1, 1].map(sign => <mesh key={sign} position={[sign * (LW / 2 + 0.002), 0, LD / 2]} rotation-y={sign * Math.PI / 2} material={glow}>
-              <planeGeometry args={[LD, 0.27]} />
+              <planeGeometry args={[LD, 0.36]} />
             </mesh>)}
           </group>
           {/* skirts (front + sides; back is the hinge) */}
