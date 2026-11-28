@@ -314,7 +314,8 @@ export async function designBox(answers: SurveyAnswers): Promise<Box> {
     while (mi < chain.length) {
       const model = chain[mi];
       for (let attempt = 0; attempt < 2; attempt++) {
-        const budget = Math.min(forceSubmit ? 20_000 : 12_000, remaining() - 500);
+        // 20s for any turn: submit_box (3 recipes + 3 candles) alone takes ~8-10s on flash-lite.
+        const budget = Math.min(20_000, remaining() - 500);
         if (budget < 1500) throw lastErr ?? new Error("deadline reached");
         try {
           const res = await withTimeout(

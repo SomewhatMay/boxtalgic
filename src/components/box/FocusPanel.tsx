@@ -102,7 +102,8 @@ function CandleChooser({ box, onChange }: { box: Box; onChange: (b: Box) => void
   );
   return (
     <Section title="Choose a scent">
-      <ul className="max-h-[34vh] overflow-y-auto overscroll-contain border-y border-rule pr-1 md:max-h-[42vh]">
+      {/* Desktop: own scroll area. Mobile bottom sheet: the sheet itself scrolls (nested scroll is cramped on touch). */}
+      <ul className="border-y border-rule md:max-h-[42vh] md:overflow-y-auto md:overscroll-contain md:pr-1">
         <GroupLabel>Made for you</GroupLabel>
         {made.map((c, i) => row(c, `m${i}`))}
         <GroupLabel>Our scents</GroupLabel>
