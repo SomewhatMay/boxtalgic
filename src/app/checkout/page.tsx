@@ -1,4 +1,9 @@
-// Mock checkout (no Stripe). Not built yet.
+import type { Metadata } from "next";
+import Checkout from "@/components/checkout/Checkout";
+
+export const metadata: Metadata = { title: "Checkout · boxtalgic" };
+
+// Mock checkout (no Stripe): order summary, shipping + fake card form, in-page confirmation.
 export default function CheckoutPage() {
-  return <main className="min-h-screen grid place-items-center">Checkout — coming soon</main>;
+  return <Checkout />;
 }
