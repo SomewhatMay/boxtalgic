@@ -7,7 +7,7 @@ import { loadBox } from "@/lib/session";
 import type { Box } from "@/lib/types";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import type { TFn } from "@/lib/i18n/translate";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
 const PRICE = 48;
 const SHIPPING = 12;
@@ -91,19 +91,14 @@ export default function Checkout() {
 
   return (
     <main className="min-h-screen bg-paper text-ink font-sans">
-      <header className="flex items-start justify-between px-8 pt-7">
-        <Link href="/" className="font-serif text-[30px] leading-none">
-          boxstolgic
-        </Link>
-        <div className="flex items-start gap-6">
-          {!placed && (
-            <Link href="/box" className="label pt-2 text-muted hover:text-ink">
-              {dir === "rtl" ? "→" : "←"} {t("checkout.backToBox")}
-            </Link>
-          )}
-          <LanguagePicker />
-        </div>
-      </header>
+      <SiteHeader position="sticky" />
+      <div className="flex min-h-[52px] items-start px-4 pt-6 md:px-8">
+        {!placed && (
+          <Link href="/box" className="label text-muted hover:text-ink">
+            {dir === "rtl" ? "→" : "←"} {t("checkout.backToBox")}
+          </Link>
+        )}
+      </div>
 
       <AnimatePresence mode="wait">
         {placed ? (

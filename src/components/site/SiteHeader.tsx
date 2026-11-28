@@ -6,8 +6,15 @@ import { useEffect, useState } from "react";
 import { MobileMenu } from "./MobileMenu";
 import { HOW_IT_WORKS_ID, NAV_LINKS, SITE_NAME, isActive, scrollOnHome } from "./nav";
 
-/** Fixed top bar (Figma "Top bar" 28:10). Hairline appears once the page scrolls. */
-export function SiteHeader() {
+type Props = {
+  /** fixed overlays the page (home); sticky takes its own space in the flow (survey, checkout). */
+  position?: "fixed" | "sticky";
+  /** Wordmark + MENU at every width on a transparent bar, for the immersive /box scene. */
+  compact?: boolean;
+};
+
+/** Site-wide top bar (Figma "Top bar" 28:10), shared by every page. Hairline appears once the page scrolls. */
+export function SiteHeader({ position = "fixed", compact = false }: Props) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -30,12 +37,12 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 bg-paper transition-[border-color] duration-300 border-b ${
-        scrolled ? "border-rule" : "border-transparent"
+      className={`${position} inset-x-0 top-0 z-40 transition-[border-color] duration-300 border-b ${
+        compact ? "border-transparent bg-transparent" : `bg-paper ${scrolled ? "border-rule" : "border-transparent"}`
       }`}
     >
-      {/* Desktop: centred wordmark over a 6-cell nav. */}
-      <div className="relative hidden md:flex flex-col items-center gap-4 px-8 pt-5">
+      {/* Desktop: centred wordmark over the nav (hidden in the compact /box bar, which uses MENU at every width). */}
+      <div className={`relative hidden flex-col items-center gap-4 px-8 pt-5 ${compact ? "" : "md:flex"}`}>
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>
@@ -63,7 +70,7 @@ export function SiteHeader() {
       </div>
 
       {/* Mobile: wordmark + MENU. */}
-      <div className="flex md:hidden items-center justify-between px-4 h-16">
+      <div className={`flex items-center justify-between px-4 h-16 ${compact ? "md:h-20 md:px-8" : "md:hidden"}`}>
         <Link href="/" className="font-serif text-[28px] leading-none">
           {SITE_NAME}
         </Link>

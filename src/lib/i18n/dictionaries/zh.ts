@@ -51,7 +51,7 @@ export const zh: Record<DictKey, string> = {
   "loader.status.candle": "正在浇铸你的蜡烛…",
   "loader.status.folding": "正在折叠盒子…",
   "loader.status.recipe": "正在写你的食谱卡…",
-  "loader.postmark": "{place} · BOXSTOLGIC · 用心寄出 · ",
+  "loader.postmark": "{place} · BOXTALGIA · 用心寄出 · ",
   "loader.postmarkFallback": "家",
 
   "map.locating": "定位中…",
@@ -75,7 +75,7 @@ export const zh: Record<DictKey, string> = {
   "box.canvas.recipeHeader": "食谱 · N° 01",
   "box.canvas.youllNeed": "你需要",
   "box.canvas.postage": "邮资",
-  "box.canvas.candle": "BOXSTOLGIC · 蜡烛",
+  "box.canvas.candle": "BOXTALGIA · 蜡烛",
   "box.canvas.home": "一个家的盒子 · {place}",
   "box.canvas.handle": "轻拿轻放 · 装满回忆",
   "box.canvas.thisSideUp": "此面朝上 ↑",
@@ -153,8 +153,8 @@ export const zh: Record<DictKey, string> = {
   // box-finish
   "options.chooseDish": "选择菜品",
   "box.opening": "正在打开你的盒子",
-  "box.canvas.soy": "BOXSTOLGIC / 大豆蜡",
-  "box.canvas.pantry": "BOXSTOLGIC / 香料柜",
+  "box.canvas.soy": "BOXTALGIA / 大豆蜡",
+  "box.canvas.pantry": "BOXTALGIA / 香料柜",
   // box-scene
   "box.tapToOpen": "轻触打开",
   // box-panel

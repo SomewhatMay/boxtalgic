@@ -9,7 +9,7 @@ import { FocusPanel } from "./FocusPanel";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { buildItems } from "./helpers";
 import Scene from "./Scene";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
 // Rendered client-only (see BoxClient), so sessionStorage is safe to read during init.
 export default function BoxReveal() {
@@ -75,20 +75,9 @@ export default function BoxReveal() {
         style={{ background: "radial-gradient(ellipse at 50% 52%, #fffaf0 0%, #fff1cf 32%, rgba(255,236,196,0.72) 70%, rgba(246,245,242,0.5) 100%)" }}
       />
       {/* header */}
-      <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-start gap-2 px-8 pt-7 sm:flex-row sm:justify-between ${tone}`}>
-        <Link href="/" className="pointer-events-auto font-serif text-[30px] leading-none">
-          boxstolgic
-        </Link>
-        <motion.p
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: inFocus ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.8, delay: inFocus ? 0 : 0.9 }}
-          className="label sm:pt-2 sm:text-end"
-        >
-          {t("box.header", { place: box.place })}
-        </motion.p>
-        <LanguagePicker className="pointer-events-auto sm:order-last" />
-      </header>
+      <div className={tone}>
+        <SiteHeader compact />
+      </div>
 
       {/* summary + hint */}
       <motion.div
@@ -97,6 +86,7 @@ export default function BoxReveal() {
         transition={{ duration: 0.9, delay: inFocus ? 0 : 1.1 }}
         className="pointer-events-none absolute bottom-0 start-0 z-20 max-w-[460px] px-8 sm:max-w-[min(460px,36vw)] pb-[50px] sm:pb-8"
       >
+        <p className="label mb-3 text-ink/70">{t("box.header", { place: box.place })}</p>
         <p className="hidden font-serif text-[22px] italic leading-snug text-ink/85 sm:block md:text-[26px]">{box.summary}</p>
         <div className="mt-4 flex items-center gap-5">
           <motion.span animate={{ opacity: revealed ? 1 : 0 }} transition={{ duration: 0.8 }} className="label text-muted">

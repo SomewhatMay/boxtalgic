@@ -1,8 +1,7 @@
 "use client";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
 import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -42,12 +41,9 @@ export function Survey() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <header className="flex items-center justify-between border-b border-rule px-8 py-6">
-        <Link href="/" className="font-serif text-[28px] leading-none">
-          boxstolgic
-        </Link>
+      <SiteHeader position="sticky" />
+      <div className="flex items-center justify-end border-b border-rule px-4 py-4 md:px-8">
         <div className="flex items-center gap-6">
-          <LanguagePicker />
           <div className="hidden gap-1.5 sm:flex" aria-hidden>
             {QUESTIONS.map((_, i) => (
               <span key={i} className="relative h-px w-8 bg-rule">
@@ -64,7 +60,7 @@ export function Survey() {
             {done ? t("survey.sent") :`${pad(step + 1)} / ${pad(total)}`}
           </span>
         </div>
-      </header>
+      </div>
 
       <main className="flex flex-1 items-center px-8 py-16">
         <AnimatePresence mode="wait" custom={dir}>
